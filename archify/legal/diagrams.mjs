@@ -1,5 +1,6 @@
 // Compiles a loaded case into ordinary Archify diagrams. Nothing here draws:
 // each function returns typed JSON for the native renderers.
+import { textUnits } from '../renderers/shared/utils.mjs';
 
 const SIDE_TYPE = { ours: 'backend', theirs: 'security', neutral: 'external', third: 'cloud' };
 const PARTY_ICON = { company: 'building', person: 'person', public: 'court', court: 'court', expert: 'chart', witness: 'eye', lawyer: 'briefcase', insurer: 'security', bank: 'coins' };
@@ -14,6 +15,24 @@ const ALL_TYPES = ['frontend', 'backend', 'database', 'cloud', 'security', 'mess
 
 const compact = (object) => Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined && value !== ''));
 const lines = (...parts) => parts.filter(Boolean).join('\n\n') || undefined;
+
+// Text capacity of each drawn card, in the renderers' own width units. A longer
+// text is cut at a word and given in full in the reader's detail panel.
+const ROOM = { claim: 34, element: 37, proof: 31, party: 34, step: 34, event: 40, link: 26, minor: 38 };
+
+export function fit(text, room) {
+  if (text === undefined || textUnits(text) <= room) return text;
+  let kept = '';
+  for (const word of text.split(/\s+/)) {
+    const next = kept ? `${kept} ${word}` : word;
+    if (textUnits(next) > room - 1) break;
+    kept = next;
+  }
+  if (!kept) for (const char of text) { if (textUnits(kept + char) > room - 1) break; kept += char; }
+  return `${kept.replace(/[\s,;:.\-–]+$/u, '')}…`;
+}
+// Whatever the card could not show, in full.
+const uncut = (...pairs) => pairs.filter(([text, room]) => text && fit(text, room) !== text).map(([text]) => text);
 
 export function cite(file, source) {
   const doc = file.byId.documents.get(source.doc);
@@ -47,12 +66,12 @@ function partiesDiagram(file, t) {
     schema_version: 1, diagram_type: 'architecture', layout: { mode: 'auto' },
     meta: meta(file, t, 'parties', t('partiesTitle'), t('partiesSub'), legalWords('architecture', t('nounParty'), labelsBy(SIDE_TYPE, t, 'sides'))),
     components: file.parties.filter((party) => linked.has(party.id)).map((party) => compact({
-      id: party.id, type: SIDE_TYPE[party.side], label: party.name, sublabel: party.role,
-      icon: PARTY_ICON[party.kind], explanation: party.detail, emphasis: party.id === file.meta.client || undefined,
+      id: party.id, type: SIDE_TYPE[party.side], label: fit(party.name, ROOM.party), sublabel: fit(party.role, ROOM.minor),
+      icon: PARTY_ICON[party.kind], explanation: lines(...uncut([party.name, ROOM.party], [party.role, ROOM.minor]), party.detail), emphasis: party.id === file.meta.client || undefined,
     })),
     connections: file.relations.map((relation, index) => compact({
-      id: `relation-${index + 1}`, from: relation.from, to: relation.to, label: relation.label,
-      variant: RELATION_VARIANT[relation.kind ?? 'other'], detail: citeAll(file, relation.sources) || undefined,
+      id: `relation-${index + 1}`, from: relation.from, to: relation.to, label: fit(relation.label, ROOM.link),
+      variant: RELATION_VARIANT[relation.kind ?? 'other'], detail: [...uncut([relation.label, ROOM.link]), citeAll(file, relation.sources)].filter(Boolean).join(' · ') || undefined,
     })),
   };
 }
@@ -69,7 +88,7 @@ function chronologyDiagram(file, t) {
     }),
     lanes: lanes.length > 1 ? lanes : undefined,
     events: file.events.map((event) => compact({
-      id: event.id, at: event.date, title: event.short ?? event.title, kind: EVENT_KIND[event.status],
+      id: event.id, at: event.date, title: fit(event.short ?? event.title, ROOM.event), kind: EVENT_KIND[event.status],
       lane: lanes.length > 1 ? `track-${tracks.indexOf(event.track ?? tracks[0]) + 1}` : undefined,
       detail: [t(`eventStatus.${event.status}`), event.status === 'alleged' && event.by ? t('by', { name: file.byId.parties.get(event.by).name }) : null, citeAll(file, event.sources)].filter(Boolean).join(' · '),
     })),
@@ -79,7 +98,12 @@ function chronologyDiagram(file, t) {
 export const claimPage = (claim) => `claim-${claim.id}`;
 
 // Proof map geometry, in reading-start coordinates: claim, elements, evidence.
-const COLUMN = { claim: { x: 40, width: 230 }, element: { x: 350, width: 270 }, proof: { x: 700, width: 250 } };
+const WIDTH = { claim: 280, element: 300, proof: 260, gap: 76 };
+// Lines from the claim turn in this corridor, so it widens with their number.
+const columns = (count) => {
+  const element = 40 + WIDTH.claim + Math.max(WIDTH.gap, 24 + count * 14);
+  return { claim: 40, element, proof: element + WIDTH.element + WIDTH.gap };
+};
 const ROW = { proof: 58, element: 74, claim: 104, gap: 14, group: 34, top: 60 };
 
 // One card per use of a document. Repeating a document under every element it
@@ -95,13 +119,14 @@ function proofCards(file, element, t) {
     const doc = file.byId.documents.get(use.doc);
     const held = doc.status === 'held';
     const against = use.effect === 'contradicts';
+    const where = [doc.exhibit, held ? use.at : t(`docStatus.${doc.status}`)].filter(Boolean).join(' · ');
     return {
-      label: doc.title,
-      sublabel: [doc.exhibit, held ? use.at : t(`docStatus.${doc.status}`)].filter(Boolean).join(' · ') || undefined,
+      label: fit(doc.title, ROOM.proof),
+      sublabel: fit(where, ROOM.minor) || undefined,
       type: held ? (use.admitted ? 'frontend' : against ? 'messagebus' : 'backend') : 'security',
       icon: DOC_ICON[doc.type],
       variant: held ? (against ? 'security' : 'emphasis') : 'dashed',
-      explanation: lines(use.note, doc.note, doc.date && t.date(doc.date)),
+      explanation: lines(...uncut([doc.title, ROOM.proof], [where, ROOM.minor]), use.note, doc.note, doc.date && t.date(doc.date)),
       detail: use.admitted ? t('admittedAt') : against ? t('contradicts') : t('supports'),
     };
   });
@@ -113,6 +138,7 @@ function claimDiagram(file, claim, t) {
   const components = [];
   const connections = [];
   const views = [];
+  const column = columns(claim.elements.length);
   let y = ROW.top;
   claim.elements.forEach((element, index) => {
     const id = `element-${element.id}`;
@@ -120,15 +146,15 @@ function claimDiagram(file, claim, t) {
     const stack = cards.length * ROW.proof + (cards.length - 1) * ROW.gap;
     const height = Math.max(stack, ROW.element);
     components.push(compact({
-      id, type: PROOF_TYPE[element.status], label: element.title, sublabel: t(`proofStatus.${element.status}`), icon: PROOF_ICON[element.status],
-      pos: [COLUMN.element.x, y + (height - ROW.element) / 2], size: [COLUMN.element.width, ROW.element],
-      explanation: lines(element.note, element.burden && t('burden', { name: party(element.burden) })),
+      id, type: PROOF_TYPE[element.status], label: fit(element.title, ROOM.element), sublabel: t(`proofStatus.${element.status}`), icon: PROOF_ICON[element.status],
+      pos: [column.element, y + (height - ROW.element) / 2], size: [WIDTH.element, ROW.element],
+      explanation: lines(...uncut([element.title, ROOM.element]), element.note, element.burden && t('burden', { name: party(element.burden) })),
     }));
     connections.push({ id: `needs-${index + 1}`, from: 'claim', to: id, fromSide: 'right', toSide: 'left' });
     cards.forEach((card, position) => {
       const { variant, detail, ...component } = card;
       const cardId = `proof-${index + 1}-${position + 1}`;
-      components.push(compact({ id: cardId, ...component, pos: [COLUMN.proof.x, y + (height - stack) / 2 + position * (ROW.proof + ROW.gap)], size: [COLUMN.proof.width, ROW.proof] }));
+      components.push(compact({ id: cardId, ...component, pos: [column.proof, y + (height - stack) / 2 + position * (ROW.proof + ROW.gap)], size: [WIDTH.proof, ROW.proof] }));
       connections.push(compact({ id: `link-${index + 1}-${position + 1}`, from: id, to: cardId, variant, detail, fromSide: 'right', toSide: 'left' }));
     });
     views.push(compact({
@@ -140,9 +166,9 @@ function claimDiagram(file, claim, t) {
   });
   const bottom = y - ROW.group;
   components.unshift(compact({
-    id: 'claim', type: 'database', label: claim.title, icon: 'scales', emphasis: true,
-    sublabel: claim.amount ? t.money(claim.amount, file.meta.currency) : undefined, explanation: claim.basis,
-    pos: [COLUMN.claim.x, ROW.top + (bottom - ROW.top - ROW.claim) / 2], size: [COLUMN.claim.width, ROW.claim],
+    id: 'claim', type: 'database', label: fit(claim.title, ROOM.claim), icon: 'scales', emphasis: true,
+    sublabel: claim.amount ? t.money(claim.amount, file.meta.currency) : undefined, explanation: lines(...uncut([claim.title, ROOM.claim]), claim.basis),
+    pos: [column.claim, ROW.top + (bottom - ROW.top - ROW.claim) / 2], size: [WIDTH.claim, ROW.claim],
   }));
   return {
     schema_version: 1, diagram_type: 'architecture',
@@ -166,10 +192,10 @@ function procedureDiagram(file, t) {
     meta: meta(file, t, 'procedure', t('procedureTitle'), t('procedureSub'), legalWords('workflow', t('nounStep'), labelsBy(STEP_TYPE, t, 'stepStatus'))),
     lanes: actors.map((actor) => ({ id: actor, label: t(`lanes.${actor}`) })),
     nodes: file.procedure.map((step) => compact({
-      id: step.id, lane: step.actor, type: STEP_TYPE[step.status], label: step.title,
+      id: step.id, lane: step.actor, type: STEP_TYPE[step.status], label: fit(step.title, ROOM.step),
       sublabel: step.date ? t.date(step.date) : step.status === 'current' ? t('stepStatus.current') : undefined,
       icon: { done: 'success', current: 'clock', upcoming: 'waiting', optional: 'handshake' }[step.status],
-      emphasis: step.status === 'current' || undefined, explanation: step.note,
+      emphasis: step.status === 'current' || undefined, explanation: lines(...uncut([step.title, ROOM.step]), step.note),
     })),
     edges: sequenceEdges(file.procedure).map(({ from, to, item }, index) => ({ id: `then-${index + 1}`, from, to, variant: item.status === 'done' || item.status === 'current' ? 'emphasis' : item.status === 'optional' ? 'dashed' : 'default' })),
   };
@@ -183,10 +209,10 @@ function planDiagram(file, t) {
     meta: meta(file, t, 'plan', t('planTitle'), t('planSub'), legalWords('workflow', t('nounTask'), labelsBy(TASK_TYPE, t, 'taskStatus'))),
     lanes: streams.map((label, index) => ({ id: `stream-${index + 1}`, label })),
     nodes: file.tasks.map((task) => compact({
-      id: task.id, lane: `stream-${streams.indexOf(task.stream) + 1}`, type: TASK_TYPE[task.status], label: task.title,
-      sublabel: [task.owner, task.end && t.date(task.end)].filter(Boolean).join(' · '),
+      id: task.id, lane: `stream-${streams.indexOf(task.stream) + 1}`, type: TASK_TYPE[task.status], label: fit(task.title, ROOM.step),
+      sublabel: [fit(task.owner, ROOM.minor - 12), task.end && t.date(task.end)].filter(Boolean).join(' · '),
       icon: { done: 'success', active: 'active', upcoming: 'waiting', blocked: 'warning' }[task.status],
-      emphasis: task.status === 'active' || undefined, explanation: task.note,
+      emphasis: task.status === 'active' || undefined, explanation: lines(...uncut([task.title, ROOM.step], [task.owner, ROOM.minor - 12]), task.note),
     })),
     edges: file.tasks.flatMap((task) => (task.after ?? []).map((from) => ({ from, to: task.id, task })))
       .map(({ from, to, task }, index) => ({ id: `waits-${index + 1}`, from, to, variant: task.status === 'blocked' ? 'security' : task.status === 'done' ? 'emphasis' : 'default' })),
