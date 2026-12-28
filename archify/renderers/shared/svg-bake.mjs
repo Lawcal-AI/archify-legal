@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isSiblingHtmlHref } from './svg-semantics.mjs';
 import { softwareNotices } from './software-notices.mjs';
+import { standaloneSceneCss } from './direction.mjs';
 import { parse } from '../../shared/vendor/html-parser.mjs';
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -651,7 +652,10 @@ export function bakeSvg(svg, { theme, preset, diagramType = null, animateFlow = 
     `svg { font-family: ${FONT_FALLBACK}; }`,
     ...collectSvgRules(styles.rules, { theme, preset: resolvedPreset, variables, switchable }),
   ].join('\n');
-  const stylesheet = switchable ? css : `${styles.fontCss}\n${css}\nsvg[data-theme="${theme}"] { ${variableBlock} }`;
+  const scene = standaloneSceneCss(svg);
+  const sceneCss = scene ? `\n${scene.rootRule}\n${scene.textRule}` : '';
+  const sceneFonts = scene ? `${scene.fontCss}\n` : '';
+  const stylesheet = switchable ? `${css}${sceneCss}` : `${styles.fontCss}\n${sceneFonts}${css}\nsvg[data-theme="${theme}"] { ${variableBlock} }${sceneCss}`;
   const background = `<rect class="archify-bake-background" x="${viewBox.x}" y="${viewBox.y}" width="${viewBox.width}" height="${viewBox.height}" fill="${escapeAttribute(variables.get('--bg') || '#ffffff')}"/>`;
   const pulse = animateFlow && FLOW_PULSE_TYPES.has(diagramType) ? flowPulseMarkup(body, variables) : '';
   if (pulse) attributes.set('data-archify-bake', 'animate-flow');

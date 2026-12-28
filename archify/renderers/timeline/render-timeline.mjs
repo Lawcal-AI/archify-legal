@@ -396,10 +396,13 @@ export function compileTimeline(tl, {
   // A calendar date without its year is ambiguous across years, so date-only
   // labels state it whenever the events span more than one year.
   const showYear = (automaticShowcase || dateOnly) && spansYears;
-  const dateLabel = ({ y, mo, d }) => showYear
+  // Hebrew filings write the day first: 14.3.2025.
+  const dayFirst = dateOnly && /^(?:he|iw)\b/i.test(locale ?? '');
+  const dottedDate = ({ y, mo, d }, year) => `${Number(d)}.${Number(mo)}${year ? `.${y}` : ''}`;
+  const dateLabel = ({ y, mo, d }) => dayFirst ? dottedDate({ y, mo, d }, showYear) : showYear
     ? `${y.replace(/\d+/, digits => digits.padStart(4, '0'))}-${mo}-${d}`
     : `${mo}-${d}`;
-  const fullDate = ({ y, mo, d }) => `${y.replace(/\d+/, digits => digits.padStart(4, '0'))}-${mo}-${d}`;
+  const fullDate = ({ y, mo, d }) => dayFirst ? dottedDate({ y, mo, d }, true) : `${y.replace(/\d+/, digits => digits.padStart(4, '0'))}-${mo}-${d}`;
   function clockLabel(ms, { seconds = showSeconds, date = multiDay } = {}) {
     const w = wall(ms);
     if (dateOnly) return dateLabel(w);

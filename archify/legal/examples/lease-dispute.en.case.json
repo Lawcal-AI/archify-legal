@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "kind": "dispute",
+  "meta": {
+    "title": "The harbour warehouse lease",
+    "subtitle": "A tenant left early after repeated flooding. The landlord sues for the remaining rent.",
+    "number": "SAMPLE-0001",
+    "court": "Commercial court (sample)",
+    "stage": "Disclosure",
+    "locale": "en",
+    "currency": "EUR",
+    "as_of": "2026-03-02",
+    "client": "tenant",
+    "fictional": true
+  },
+  "parties": [
+    { "id": "landlord", "name": "Sample Harbour Estates", "role": "Claimant", "side": "theirs", "kind": "company" },
+    { "id": "tenant", "name": "Example Freight Ltd", "role": "Defendant", "side": "ours", "kind": "company" },
+    { "id": "surveyor", "name": "Joint surveyor", "role": "Single joint expert", "side": "neutral", "kind": "expert" },
+    { "id": "insurer", "name": "Placeholder Insurance", "role": "Tenant's insurer", "side": "third", "kind": "insurer" }
+  ],
+  "relations": [
+    { "from": "landlord", "to": "tenant", "label": "Lease", "kind": "contract", "sources": [{ "doc": "lease", "at": "cl. 1" }] },
+    { "from": "insurer", "to": "tenant", "label": "Stock cover", "kind": "money", "sources": [{ "doc": "claimform", "at": "p. 2" }] },
+    { "from": "surveyor", "to": "landlord", "label": "Inspected roof", "kind": "other", "sources": [{ "doc": "survey", "at": "p. 4" }] }
+  ],
+  "documents": [
+    { "id": "lease", "exhibit": "C1", "title": "Lease", "date": "2023-01-10", "from": "landlord", "type": "contract" },
+    { "id": "notice1", "exhibit": "D1", "title": "First flood notice", "date": "2024-10-08", "from": "tenant", "type": "letter" },
+    { "id": "notice2", "exhibit": "D2", "title": "Second flood notice", "date": "2025-01-21", "from": "tenant", "type": "letter" },
+    { "id": "reply", "exhibit": "C2", "title": "Landlord's reply", "date": "2025-02-03", "from": "landlord", "type": "email" },
+    { "id": "claimform", "exhibit": "D3", "title": "Insurance claim", "date": "2025-02-14", "from": "tenant", "type": "record" },
+    { "id": "survey", "exhibit": "E1", "title": "Survey report", "date": "2026-01-19", "from": "surveyor", "type": "expert" },
+    { "id": "repairs", "title": "Roof repair invoices", "from": "landlord", "type": "invoice", "status": "missing", "note": "Asked for twice in disclosure." }
+  ],
+  "events": [
+    { "id": "lease-start", "date": "2023-01-10", "title": "Five year lease signed", "short": "Lease signed", "track": "Lease", "status": "agreed", "sources": [{ "doc": "lease", "at": "p. 1" }] },
+    { "id": "flood-one", "date": "2024-10-06", "title": "Water entered the north bay", "short": "First flood", "track": "Premises", "status": "agreed", "sources": [{ "doc": "notice1", "at": "p. 1" }, { "doc": "reply", "at": "para. 2" }] },
+    { "id": "flood-two", "date": "2025-01-19", "title": "Second flood damaged stock", "short": "Second flood", "track": "Premises", "status": "disputed", "sources": [{ "doc": "notice2", "at": "p. 1" }, { "doc": "claimform", "at": "p. 3" }] },
+    { "id": "refusal", "date": "2025-02-03", "title": "Landlord said repairs were complete", "short": "Repairs said done", "track": "Premises", "status": "alleged", "by": "landlord", "sources": [{ "doc": "reply", "at": "para. 4" }] },
+    { "id": "left", "date": "2025-04-30", "title": "Tenant returned the keys", "short": "Keys returned", "track": "Lease", "status": "agreed", "sources": [{ "doc": "survey", "at": "p. 2" }] },
+    { "id": "roof-finding", "date": "2026-01-19", "title": "Surveyor found the roof was never repaired", "short": "Roof finding", "track": "Premises", "status": "alleged", "by": "surveyor", "sources": [{ "doc": "survey", "at": "p. 4" }] }
+  ],
+  "claims": [
+    {
+      "id": "rent", "title": "Unpaid rent to the end of term", "by": "landlord", "against": "tenant", "amount": 412000, "basis": "Lease, clauses 3 and 22",
+      "elements": [
+        { "id": "valid-lease", "title": "The lease was still in force", "burden": "landlord", "evidence": [{ "doc": "lease", "at": "cl. 22" }, { "doc": "notice2", "at": "p. 2", "effect": "contradicts", "note": "Gives notice to end the lease for breach." }] },
+        { "id": "mitigation", "title": "The landlord tried to relet", "burden": "landlord", "evidence": [], "note": "Nothing disclosed about marketing the unit." }
+      ]
+    },
+    {
+      "id": "repair", "title": "Counterclaim: failure to repair", "by": "tenant", "against": "landlord", "amount": 96000, "basis": "Lease, clause 9",
+      "elements": [
+        { "id": "duty", "title": "The landlord had to repair the roof", "burden": "tenant", "evidence": [{ "doc": "lease", "at": "cl. 9.2" }] },
+        { "id": "breach", "title": "The roof was not repaired", "burden": "tenant", "evidence": [{ "doc": "survey", "at": "p. 4" }, { "doc": "reply", "at": "para. 4", "effect": "contradicts" }, { "doc": "repairs" }] },
+        { "id": "loss", "title": "Stock was lost as a result", "burden": "tenant", "evidence": [{ "doc": "claimform", "at": "p. 3" }] }
+      ]
+    }
+  ],
+  "procedure": [
+    { "id": "issue", "title": "Claim issued", "actor": "theirs", "status": "done", "date": "2025-07-01" },
+    { "id": "defence", "title": "Defence and counterclaim", "actor": "ours", "status": "done", "date": "2025-08-12" },
+    { "id": "directions", "title": "Directions", "actor": "court", "status": "done", "date": "2025-10-20" },
+    { "id": "disclosure", "title": "Disclosure", "actor": "ours", "status": "current" },
+    { "id": "settle", "title": "Settlement talks", "actor": "theirs", "status": "optional", "after": ["disclosure"] },
+    { "id": "statements", "title": "Witness statements", "actor": "ours", "status": "upcoming", "after": ["disclosure"] },
+    { "id": "trial", "title": "Trial", "actor": "court", "status": "upcoming", "after": ["statements"] }
+  ],
+  "deadlines": [
+    { "id": "disclose", "title": "Serve disclosure list", "date": "2026-03-16", "status": "open", "owner": "Associate", "basis": "Directions order, para. 3", "confirmed_by": "Lead counsel" },
+    { "id": "witness", "title": "Exchange witness statements", "date": "2026-05-04", "status": "open", "owner": "Lead counsel", "basis": "Directions order, para. 5" }
+  ]
+}

@@ -6,6 +6,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+// This fork publishes no release channel of its own, so the upstream check and
+// its notices stay off unless someone turns them on.
+process.env.ARCHIFY_UPDATE_CHECK_DISABLED ??= '1';
+process.env.ARCHIFY_UPDATE_NOTICE_DISABLED ??= '1';
+
 const cliPath = fileURLToPath(import.meta.url);
 const skillRoot = path.resolve(path.dirname(cliPath), '..');
 

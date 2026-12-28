@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "kind": "dispute",
+  "meta": {
+    "title": "מערכת שנמסרה ולא שולמה",
+    "subtitle": "ספק תוכנה תובע את יתרת התמורה. רשת החנויות טוענת לאיחור ולתקלות ותובעת חזרה.",
+    "number": "ת״א 00000-00-00",
+    "court": "בית משפט השלום (דוגמה)",
+    "stage": "גילוי ועיון במסמכים",
+    "locale": "he",
+    "currency": "ILS",
+    "as_of": "2026-03-01",
+    "client": "supplier",
+    "fictional": true,
+    "confidential": true
+  },
+  "parties": [
+    { "id": "supplier", "name": "קו־תוכנה לדוגמה בע״מ", "role": "התובעת והנתבעת שכנגד", "side": "ours", "kind": "company", "detail": "בית תוכנה שפיתח את מערכת ההזמנות." },
+    { "id": "retailer", "name": "רשת הדגמה בע״מ", "role": "הנתבעת והתובעת שכנגד", "side": "theirs", "kind": "company", "detail": "רשת חנויות שהזמינה את המערכת." },
+    { "id": "guarantor", "name": "בעל השליטה ברשת", "role": "ערב אישי", "side": "theirs", "kind": "person" },
+    { "id": "cto", "name": "מנהל הפרויקט", "role": "עד מטעם התובעת", "side": "ours", "kind": "witness" },
+    { "id": "expert", "name": "מומחה תוכנה", "role": "מומחה מטעם בית המשפט", "side": "neutral", "kind": "expert" },
+    { "id": "cloudhost", "name": "ספק האירוח", "role": "מחזיק ביומני המערכת", "side": "third", "kind": "company" }
+  ],
+  "relations": [
+    { "from": "supplier", "to": "retailer", "label": "הסכם פיתוח", "kind": "contract", "sources": [{ "doc": "agreement", "at": "סעיף 1" }] },
+    { "from": "guarantor", "to": "retailer", "label": "שליטה", "kind": "control", "sources": [{ "doc": "guarantee", "at": "מבוא" }] },
+    { "from": "guarantor", "to": "supplier", "label": "ערבות אישית", "kind": "money", "sources": [{ "doc": "guarantee", "at": "סעיף 2" }] },
+    { "from": "cto", "to": "supplier", "label": "ניהל את הפרויקט", "kind": "other" },
+    { "from": "retailer", "to": "cloudhost", "label": "חוזה אירוח", "kind": "contract", "sources": [{ "doc": "logs", "at": "עמ׳ 1" }] },
+    { "from": "expert", "to": "cloudhost", "label": "בדק יומנים", "kind": "other", "sources": [{ "doc": "opinion", "at": "עמ׳ 6" }] }
+  ],
+  "documents": [
+    { "id": "agreement", "exhibit": "ת/1", "title": "הסכם הפיתוח", "date": "2024-02-04", "from": "supplier", "type": "contract", "file": "מסמכים/ת1-הסכם.pdf" },
+    { "id": "change", "exhibit": "ת/2", "title": "הזמנת שינויים מס׳ 2", "date": "2024-07-15", "from": "retailer", "type": "contract", "note": "נחתמה על ידי מנהלת הרכש של הרשת." },
+    { "id": "acceptance", "exhibit": "ת/3", "title": "פרוטוקול מסירה", "date": "2024-11-28", "from": "supplier", "type": "minutes", "note": "חתום על ידי שני הצדדים, עם רשימת 14 תיקונים." },
+    { "id": "invoice", "exhibit": "ת/4", "title": "חשבונית סופית", "date": "2024-12-01", "from": "supplier", "type": "invoice" },
+    { "id": "emails", "exhibit": "ת/5", "title": "התכתבות בדוא״ל", "date": "2025-01-19", "from": "supplier", "type": "email" },
+    { "id": "guarantee", "exhibit": "ת/6", "title": "כתב ערבות", "date": "2024-02-04", "from": "guarantor", "type": "contract" },
+    { "id": "freeze", "exhibit": "נ/1", "title": "מכתב הקפאת תשלום", "date": "2025-01-12", "from": "retailer", "type": "letter" },
+    { "id": "delayreport", "exhibit": "נ/2", "title": "דוח עיכובים פנימי", "date": "2024-12-20", "from": "retailer", "type": "report" },
+    { "id": "logs", "exhibit": "נ/3", "title": "יומני המערכת", "date": "2025-02-10", "from": "cloudhost", "type": "record" },
+    { "id": "defence", "title": "כתב ההגנה", "date": "2025-09-14", "from": "retailer", "type": "pleading" },
+    { "id": "opinion", "title": "חוות דעת מומחה", "date": "2026-02-08", "from": "expert", "type": "expert" },
+    { "id": "sales", "title": "נתוני מכירות לחודש דצמבר", "from": "retailer", "type": "record", "status": "requested", "note": "התבקש בדרישה לגילוי מסמכים ספציפי." }
+  ],
+  "events": [
+    { "id": "signed", "date": "2024-02-04", "title": "נחתמו הסכם הפיתוח וכתב הערבות", "short": "חתימת ההסכם", "track": "ההסכם", "status": "agreed", "sources": [{ "doc": "agreement", "at": "עמ׳ 14" }, { "doc": "defence", "at": "סעיף 4" }] },
+    { "id": "change-order", "date": "2024-07-15", "title": "הרשת הזמינה שינויים שהרחיבו את הפרויקט", "short": "הזמנת שינויים", "track": "ההסכם", "status": "agreed", "sources": [{ "doc": "change", "at": "עמ׳ 1" }] },
+    { "id": "original-date", "date": "2024-09-01", "title": "מועד המסירה המקורי חלף", "short": "מועד מקורי חלף", "track": "המסירה", "status": "disputed", "detail": "הספק טוען שהזמנת השינויים דחתה את המועד. הרשת מכחישה.", "sources": [{ "doc": "agreement", "at": "סעיף 6.1" }, { "doc": "delayreport", "at": "עמ׳ 2" }] },
+    { "id": "delivered", "date": "2024-11-28", "title": "המערכת נמסרה ונחתם פרוטוקול מסירה", "short": "מסירה ופרוטוקול", "track": "המסירה", "status": "agreed", "sources": [{ "doc": "acceptance", "at": "עמ׳ 1" }, { "doc": "defence", "at": "סעיף 11" }] },
+    { "id": "invoiced", "date": "2024-12-01", "title": "נשלחה חשבונית על יתרת התמורה", "short": "חשבונית סופית", "track": "התשלום", "status": "agreed", "sources": [{ "doc": "invoice", "at": "עמ׳ 1" }] },
+    { "id": "outage", "date": "2024-12-18", "title": "המערכת הושבתה לשעות אחדות בעונת המכירות", "short": "השבתה בעונת השיא", "track": "המסירה", "status": "alleged", "by": "retailer", "sources": [{ "doc": "delayreport", "at": "עמ׳ 5" }] },
+    { "id": "frozen", "date": "2025-01-12", "title": "הרשת הודיעה שהיא מקפיאה את התשלום", "short": "הקפאת התשלום", "track": "התשלום", "status": "agreed", "sources": [{ "doc": "freeze", "at": "עמ׳ 1" }] },
+    { "id": "live", "date": "2025-02-10", "title": "המערכת פעלה ברציפות בכל הסניפים", "short": "שימוש מלא במערכת", "track": "המסירה", "status": "determined", "sources": [{ "doc": "logs", "at": "עמ׳ 3" }, { "doc": "opinion", "at": "עמ׳ 9" }] },
+    { "id": "filed", "date": "2025-06-03", "title": "הוגש כתב התביעה", "short": "הגשת התביעה", "track": "ההליך", "status": "agreed", "sources": [{ "doc": "defence", "at": "סעיף 1" }] },
+    { "id": "defended", "date": "2025-09-14", "title": "הוגשו כתב הגנה ותביעה שכנגד", "short": "הגנה ותביעה שכנגד", "track": "ההליך", "status": "agreed", "sources": [{ "doc": "defence", "at": "עמ׳ 1" }] },
+    { "id": "opinion-filed", "date": "2026-02-08", "title": "הוגשה חוות דעת המומחה", "short": "חוות דעת מומחה", "track": "ההליך", "status": "agreed", "sources": [{ "doc": "opinion", "at": "עמ׳ 1" }] }
+  ],
+  "claims": [
+    {
+      "id": "breach", "title": "הפרת חוזה: אי־תשלום היתרה", "by": "supplier", "against": "retailer", "amount": 1240000,
+      "basis": "חוק החוזים (תרופות בשל הפרת חוזה), תשל״א–1970; סעיף 8 להסכם",
+      "elements": [
+        { "id": "contract", "title": "נכרת חוזה מחייב", "burden": "supplier", "admitted": { "doc": "defence", "at": "סעיף 4" }, "evidence": [{ "doc": "agreement", "at": "עמ׳ 14" }] },
+        { "id": "performed", "title": "התובעת מסרה את המערכת", "burden": "supplier", "evidence": [{ "doc": "acceptance", "at": "עמ׳ 1" }, { "doc": "opinion", "at": "עמ׳ 9" }, { "doc": "delayreport", "at": "עמ׳ 5", "effect": "contradicts", "note": "נטען לתקלות מהותיות לאחר המסירה." }], "note": "הפרוטוקול חתום, אך כולל 14 תיקונים. להראות שאינם מהותיים." },
+        { "id": "unpaid", "title": "היתרה לא שולמה", "burden": "supplier", "evidence": [{ "doc": "invoice", "at": "עמ׳ 1" }, { "doc": "freeze", "at": "עמ׳ 1" }] }
+      ]
+    },
+    {
+      "id": "goodfaith", "title": "קיום חוזה שלא בתום לב", "by": "supplier", "against": "retailer", "amount": 180000,
+      "basis": "סעיף 39 לחוק החוזים (חלק כללי), תשל״ג–1973",
+      "elements": [
+        { "id": "conduct", "title": "הרשת השתמשה במערכת ומנעה תשלום", "burden": "supplier", "evidence": [{ "doc": "logs", "at": "עמ׳ 3" }, { "doc": "emails", "at": "עמ׳ 7", "note": "מנהלת הרכש כותבת שהתשלום מעוכב עד לתקציב החדש." }] },
+        { "id": "causation", "title": "ההתנהגות גרמה לנזק נוסף", "burden": "supplier", "note": "חסרה ראיה לעלות המימון. לבקש אישור מהבנק.", "evidence": [] }
+      ]
+    },
+    {
+      "id": "counterclaim", "title": "תביעה שכנגד: נזקי איחור", "by": "retailer", "against": "supplier", "amount": 860000,
+      "basis": "סעיפים 6 ו־12 להסכם",
+      "elements": [
+        { "id": "agreed-date", "title": "המסירה חרגה מהמועד המוסכם", "burden": "retailer", "evidence": [{ "doc": "agreement", "at": "סעיף 6.1" }, { "doc": "change", "at": "סעיף 3", "effect": "contradicts", "note": "הזמנת השינויים דוחה את המועד ב־90 יום." }] },
+        { "id": "notice", "title": "ניתנה הודעה על האיחור בזמן", "burden": "retailer", "evidence": [], "note": "ההסכם דורש הודעה בכתב. לא נמצאה הודעה כזו." },
+        { "id": "lost-sales", "title": "נגרם אובדן מכירות", "burden": "retailer", "evidence": [{ "doc": "sales" }], "note": "הרשת לא גילתה את נתוני המכירות." }
+      ]
+    }
+  ],
+  "procedure": [
+    { "id": "claim", "title": "כתב תביעה", "actor": "ours", "status": "done", "date": "2025-06-03" },
+    { "id": "defence-step", "title": "הגנה ותביעה שכנגד", "actor": "theirs", "status": "done", "date": "2025-09-14" },
+    { "id": "reply", "title": "כתב הגנה שכנגד", "actor": "ours", "status": "done", "date": "2025-11-02" },
+    { "id": "expert-step", "title": "חוות דעת מומחה", "actor": "court", "status": "done", "date": "2026-02-08" },
+    { "id": "discovery", "title": "גילוי ועיון", "actor": "ours", "status": "current", "note": "ממתינים לנתוני המכירות של הרשת." },
+    { "id": "mediation", "title": "גישור", "actor": "theirs", "status": "optional", "after": ["discovery"] },
+    { "id": "pretrial", "title": "קדם משפט", "actor": "court", "status": "upcoming", "date": "2026-05-12", "after": ["discovery"] },
+    { "id": "affidavits", "title": "תצהירי עדות", "actor": "ours", "status": "upcoming", "after": ["pretrial"] },
+    { "id": "hearing", "title": "ישיבת הוכחות", "actor": "court", "status": "upcoming", "after": ["affidavits"] },
+    { "id": "summations", "title": "סיכומי הצד שכנגד", "actor": "theirs", "status": "upcoming", "after": ["hearing"] },
+    { "id": "judgment", "title": "פסק דין", "actor": "court", "status": "upcoming", "after": ["summations"] }
+  ],
+  "deadlines": [
+    { "id": "d-discovery", "title": "בקשה לגילוי מסמך ספציפי", "date": "2026-03-10", "status": "open", "owner": "עו״ד מטפלת", "basis": "החלטת בית המשפט מיום 17.2.2026", "confirmed_by": "עו״ד מטפלת" },
+    { "id": "d-questions", "title": "שאלות הבהרה למומחה", "date": "2026-03-18", "status": "open", "owner": "מתמחה", "basis": "החלטת בית המשפט מיום 17.2.2026" },
+    { "id": "d-pretrial", "title": "עדכון לקראת קדם המשפט", "date": "2026-04-28", "status": "open", "owner": "עו״ד מטפלת", "basis": "החלטת קביעת מועד", "confirmed_by": "עו״ד מטפלת" },
+    { "id": "d-affidavit", "title": "תצהיר גילוי מסמכים", "date": "2026-02-22", "status": "done", "owner": "עו״ד מטפלת", "basis": "החלטת בית המשפט", "confirmed_by": "עו״ד מטפלת" }
+  ]
+}

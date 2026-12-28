@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kind": "project",
+  "meta": {
+    "title": "רכישת חברת הדגמה",
+    "subtitle": "ליווי הרוכשת מבדיקת הנאותות ועד להשלמת העסקה.",
+    "number": "פרויקט 000",
+    "stage": "בדיקת נאותות",
+    "locale": "he",
+    "as_of": "2026-03-01",
+    "client": "buyer",
+    "fictional": true,
+    "confidential": true
+  },
+  "parties": [
+    { "id": "buyer", "name": "הרוכשת לדוגמה בע״מ", "role": "רוכשת", "side": "ours", "kind": "company" },
+    { "id": "target", "name": "חברת היעד", "role": "החברה הנרכשת", "side": "neutral", "kind": "company" },
+    { "id": "founders", "name": "המייסדים", "role": "מוכרים", "side": "theirs", "kind": "person" },
+    { "id": "escrow", "name": "נאמן העסקה", "role": "מחזיק בכספי הפיקדון", "side": "third", "kind": "lawyer" },
+    { "id": "bank", "name": "בנק מממן", "role": "מלווה", "side": "third", "kind": "bank" }
+  ],
+  "relations": [
+    { "from": "founders", "to": "target", "label": "מחזיקים ב־100%", "kind": "control", "sources": [{ "doc": "registry", "at": "עמ׳ 1" }] },
+    { "from": "buyer", "to": "founders", "label": "מזכר עקרונות", "kind": "contract", "sources": [{ "doc": "termsheet", "at": "סעיף 2" }] },
+    { "from": "bank", "to": "buyer", "label": "מימון", "kind": "money" },
+    { "from": "buyer", "to": "escrow", "label": "פיקדון", "kind": "money", "sources": [{ "doc": "termsheet", "at": "סעיף 7" }] }
+  ],
+  "documents": [
+    { "id": "termsheet", "title": "מזכר עקרונות", "date": "2026-01-15", "from": "buyer", "type": "contract" },
+    { "id": "registry", "title": "נסח חברה", "date": "2026-01-18", "from": "target", "type": "record" },
+    { "id": "leases", "title": "הסכמי שכירות", "from": "target", "type": "contract", "status": "requested" },
+    { "id": "ip", "title": "כתבי המחאת קניין רוחני", "from": "target", "type": "contract", "status": "missing", "note": "חסרים שני עובדים לשעבר." }
+  ],
+  "deadlines": [
+    { "id": "exclusivity", "title": "סיום תקופת הבלעדיות", "date": "2026-04-15", "status": "open", "owner": "שותפה מובילה", "basis": "מזכר עקרונות, סעיף 5", "confirmed_by": "שותפה מובילה" },
+    { "id": "bank-letter", "title": "מכתב התחייבות מהבנק", "date": "2026-03-22", "status": "open", "owner": "צוות מימון", "basis": "מזכר עקרונות, סעיף 6" }
+  ],
+  "tasks": [
+    { "id": "room", "title": "פתיחת חדר מידע", "stream": "בדיקת נאותות", "status": "done", "owner": "מתמחה", "start": "2026-01-18", "end": "2026-01-29" },
+    { "id": "corporate", "title": "בדיקה תאגידית", "stream": "בדיקת נאותות", "status": "done", "owner": "צוות תאגידים", "start": "2026-01-29", "end": "2026-02-19", "after": ["room"] },
+    { "id": "iprev", "title": "בדיקת קניין רוחני", "stream": "בדיקת נאותות", "status": "blocked", "owner": "צוות קניין רוחני", "start": "2026-02-01", "end": "2026-03-12", "after": ["room"], "note": "ממתין לכתבי ההמחאה של שני עובדים לשעבר." },
+    { "id": "ddreport", "title": "דוח ממצאים", "stream": "בדיקת נאותות", "status": "upcoming", "owner": "שותפה מובילה", "start": "2026-03-12", "end": "2026-03-22", "after": ["corporate", "iprev"] },
+    { "id": "draft", "title": "טיוטת הסכם רכישה", "stream": "הסכמים", "status": "active", "owner": "צוות תאגידים", "start": "2026-02-15", "end": "2026-03-15", "after": ["corporate"] },
+    { "id": "negotiate", "title": "משא ומתן על ההסכם", "stream": "הסכמים", "status": "upcoming", "owner": "שותפה מובילה", "start": "2026-03-22", "end": "2026-04-08", "after": ["draft", "ddreport"] },
+    { "id": "loan", "title": "הסכם הלוואה", "stream": "מימון", "status": "active", "owner": "צוות מימון", "start": "2026-02-20", "end": "2026-03-30" },
+    { "id": "sign", "title": "חתימה", "stream": "השלמה", "status": "upcoming", "owner": "שותפה מובילה", "start": "2026-04-09", "end": "2026-04-14", "after": ["negotiate", "loan"] },
+    { "id": "close", "title": "השלמה והעברת כספים", "stream": "השלמה", "status": "upcoming", "start": "2026-04-15", "end": "2026-05-03", "after": ["sign"] }
+  ]
+}

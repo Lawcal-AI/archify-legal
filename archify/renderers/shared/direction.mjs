@@ -14,8 +14,9 @@ const RTL_LANGUAGE_SET = new Set(RTL_LANGUAGES);
 const LTR_SCRIPT = /-(?:latn|cyrl)\b/i;
 
 // Strong right-to-left letters: Hebrew, Arabic, Syriac, Thaana, NKo and their
-// presentation forms. Digits and punctuation are deliberately absent.
-export const RTL_LETTER = /[\u0590-\u05FF\u0600-\u065F\u066A-\u06EF\u06FA-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/u;
+// presentation forms, and the shekel sign, which Hebrew places after the sum.
+// Digits and punctuation are deliberately absent.
+export const RTL_LETTER = /[\u20AA\u0590-\u05FF\u0600-\u065F\u066A-\u06EF\u06FA-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/u;
 
 // An explicit meta.direction wins. Otherwise the *requested* locale decides,
 // never the resolved catalog: an RTL language without a bundled catalog still
@@ -210,7 +211,7 @@ function hebrewFontCss() {
     fontCache.set('he', `/*
 Heebo variable WOFF2 subsets (Hebrew, Latin) from @fontsource-variable/heebo 6.0.0.
 Copyright 2014 The Heebo Project Authors (https://github.com/OdedEzer/heebo)
-Licensed under the SIL Open Font License, Version 1.1 (full text above).
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
 */
 ${face('heebo-latin.woff2', 'U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215')}
 ${face('heebo-hebrew.woff2', 'U+0591-05F4, U+200C-200F, U+20AA, U+FB1D-FB4F')}
@@ -221,6 +222,20 @@ ${face('heebo-hebrew.woff2', 'U+0591-05F4, U+200C-200F, U+20AA, U+FB1D-FB4F')}
 
 const MONO_STACK = /(['"])JetBrains Mono\1(?=\s*,)/g;
 const usesHebrew = (locale) => /^(?:he|iw|yi)\b/i.test(String(locale ?? ''));
+const scriptFamily = (locale) => (usesHebrew(locale) ? "'Heebo'" : "system-ui, 'Segoe UI', Tahoma, 'Noto Sans Arabic'");
+
+// A standalone SVG has no page around it, so it carries the script's font and
+// text rule itself. Left-to-right scenes get nothing.
+export function standaloneSceneCss(svg) {
+  const root = /<svg\b[^>]*>/.exec(svg)?.[0] ?? '';
+  if (!/\bdata-scene-direction="rtl"/.test(root)) return null;
+  const locale = /\blang="([^"]+)"/.exec(root)?.[1];
+  return {
+    fontCss: usesHebrew(locale) ? hebrewFontCss() : '',
+    rootRule: `svg { font-family: ${scriptFamily(locale)}, 'JetBrains Mono', ui-monospace, monospace; }`,
+    textRule: `svg[data-scene-direction="rtl"] text[direction="rtl"] { font-family: ${scriptFamily(locale)}, sans-serif; letter-spacing: 0; }`,
+  };
+}
 
 // Viewer runtime statements that measure from a physical side. A document is
 // self-contained, so its own copy is adjusted instead of teaching every
@@ -247,7 +262,7 @@ function patchRuntime(text) {
 // template. Exports read the same <style id="archify-fonts"> block, so images
 // and standalone SVG keep the embedded Hebrew face.
 export function rtlTemplate(template, locale) {
-  const family = usesHebrew(locale) ? "'Heebo'" : "system-ui, 'Segoe UI', Tahoma, 'Noto Sans Arabic'";
+  const family = scriptFamily(locale);
   const [head, fonts, rest] = splitFontBlock(template);
   const patched = patchRuntime(rest).replace(MONO_STACK, (name) => `${family}, ${name}`)
     .replace('</head>', () => `<style id="archify-rtl">\n${assetText('rtl.css')}</style>\n</head>`)

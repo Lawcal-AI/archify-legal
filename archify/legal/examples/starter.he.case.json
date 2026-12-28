@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "kind": "dispute",
+  "meta": {
+    "title": "שם התיק",
+    "number": "מספר תיק",
+    "court": "בית המשפט",
+    "stage": "השלב הנוכחי",
+    "locale": "he",
+    "as_of": "2026-01-01",
+    "client": "client"
+  },
+  "parties": [
+    {
+      "id": "client",
+      "name": "הלקוח שלנו",
+      "role": "תובע",
+      "side": "ours",
+      "kind": "company"
+    },
+    {
+      "id": "opponent",
+      "name": "הצד שכנגד",
+      "role": "נתבע",
+      "side": "theirs",
+      "kind": "company"
+    }
+  ],
+  "relations": [
+    {
+      "from": "client",
+      "to": "opponent",
+      "label": "חוזה",
+      "kind": "contract",
+      "sources": [
+        {
+          "doc": "contract",
+          "at": "עמ׳ 1"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "contract",
+      "exhibit": "ת/1",
+      "title": "החוזה",
+      "date": "2025-01-15",
+      "from": "client",
+      "type": "contract"
+    }
+  ],
+  "events": [
+    {
+      "id": "signed",
+      "date": "2025-01-15",
+      "title": "נחתם החוזה",
+      "status": "alleged",
+      "by": "client",
+      "sources": [
+        {
+          "doc": "contract",
+          "at": "עמ׳ 1"
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "main",
+      "title": "הפרת חוזה",
+      "by": "client",
+      "against": "opponent",
+      "basis": "סעיף או חוק, לאחר בדיקת עורך דין",
+      "elements": [
+        {
+          "id": "formed",
+          "title": "נכרת חוזה",
+          "evidence": [
+            {
+              "doc": "contract",
+              "at": "עמ׳ 1"
+            }
+          ]
+        },
+        {
+          "id": "broken",
+          "title": "החוזה הופר",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "procedure": [
+    {
+      "id": "claim",
+      "title": "כתב תביעה",
+      "actor": "ours",
+      "status": "current"
+    },
+    {
+      "id": "defence",
+      "title": "כתב הגנה",
+      "actor": "theirs",
+      "status": "upcoming"
+    }
+  ],
+  "deadlines": [],
+  "tasks": []
+}

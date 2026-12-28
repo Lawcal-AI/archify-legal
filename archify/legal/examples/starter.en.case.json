@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "kind": "dispute",
+  "meta": {
+    "title": "Name of the case",
+    "number": "File number",
+    "court": "Court",
+    "stage": "Current stage",
+    "locale": "en",
+    "as_of": "2026-01-01",
+    "client": "client"
+  },
+  "parties": [
+    {
+      "id": "client",
+      "name": "Our client",
+      "role": "Claimant",
+      "side": "ours",
+      "kind": "company"
+    },
+    {
+      "id": "opponent",
+      "name": "Other side",
+      "role": "Defendant",
+      "side": "theirs",
+      "kind": "company"
+    }
+  ],
+  "relations": [
+    {
+      "from": "client",
+      "to": "opponent",
+      "label": "Contract",
+      "kind": "contract",
+      "sources": [
+        {
+          "doc": "contract",
+          "at": "p. 1"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "contract",
+      "exhibit": "C1",
+      "title": "The contract",
+      "date": "2025-01-15",
+      "from": "client",
+      "type": "contract"
+    }
+  ],
+  "events": [
+    {
+      "id": "signed",
+      "date": "2025-01-15",
+      "title": "Contract signed",
+      "status": "alleged",
+      "by": "client",
+      "sources": [
+        {
+          "doc": "contract",
+          "at": "p. 1"
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "main",
+      "title": "Breach of contract",
+      "by": "client",
+      "against": "opponent",
+      "basis": "Clause or statute, checked by a lawyer",
+      "elements": [
+        {
+          "id": "formed",
+          "title": "A contract was made",
+          "evidence": [
+            {
+              "doc": "contract",
+              "at": "p. 1"
+            }
+          ]
+        },
+        {
+          "id": "broken",
+          "title": "It was broken",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "procedure": [
+    {
+      "id": "claim",
+      "title": "Claim",
+      "actor": "ours",
+      "status": "current"
+    },
+    {
+      "id": "defence",
+      "title": "Defence",
+      "actor": "theirs",
+      "status": "upcoming"
+    }
+  ],
+  "deadlines": [],
+  "tasks": []
+}
