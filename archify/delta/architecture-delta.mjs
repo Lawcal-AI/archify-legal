@@ -250,6 +250,7 @@ function presentation({ meta, layout, cards }) {
   return {
     title: meta.title,
     locale: meta.locale,
+    direction: meta.direction,
     translations: Object.keys(meta.translations || {}).length ? meta.translations : undefined,
     subtitle: meta.subtitle,
     animation: meta.animation,

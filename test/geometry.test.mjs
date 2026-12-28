@@ -1031,6 +1031,7 @@ test('every authored icon has SVG geometry while keeping its node tone and place
     'ai', 'bot', 'terminal', 'tool', 'brain',
     'gateway', 'cache', 'queue', 'search', 'filter', 'bucket', 'key', 'lock', 'sync', 'webhook', 'server', 'globe',
     'star', 'bookmark', 'edit', 'doc', 'download', 'upload', 'mobile', 'mail', 'bell', 'chart', 'eye',
+    'scales', 'gavel', 'court', 'contract', 'exhibit', 'handshake', 'coins', 'building', 'home', 'people', 'warning',
   ]));
   for (const icon of icons) {
     const svg = renderSemanticSigil('frontend', { x: 12, y: 18, icon });
