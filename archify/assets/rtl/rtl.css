@@ -1,0 +1,67 @@
+/* Right-to-left page layer. Loaded only for documents whose direction is rtl;
+   it mirrors the reader's physical offsets and leaves shared styles untouched.
+   The drawing itself is reflected at render time, so the scene stays pinned to
+   the canonical direction and each text run declares its own. */
+[dir="rtl"] body {
+  font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Hebrew', 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+}
+[dir="rtl"] .diagram-container { direction: ltr; }
+[dir="rtl"] .diagram-container > :not(svg) { direction: rtl; }
+[dir="rtl"] .diagram-container svg,
+[dir="rtl"] .overview-map-surface { direction: ltr; }
+svg[data-scene-direction="rtl"] { direction: ltr; }
+/* Hebrew and Arabic have no capitals and lose legibility when letterspaced. */
+[dir="rtl"] h1, [dir="rtl"] h3, [dir="rtl"] small, [dir="rtl"] strong, [dir="rtl"] button,
+[dir="rtl"] .preset-menu-group-label, [dir="rtl"] .header-row::after,
+svg[data-scene-direction="rtl"] text[direction="rtl"] { letter-spacing: 0 !important; }
+/* Editorial and hand-drawn presets name faces that hold no Hebrew glyphs. */
+html[dir="rtl"][data-preset] :is(h1, .card h3) { font-family: 'Heebo', Georgia, 'Noto Sans Arabic', sans-serif; font-weight: 650; }
+svg[data-scene-direction="rtl"][data-preset] text[direction="rtl"] { font-family: 'Heebo', 'Segoe UI', 'Noto Sans Hebrew', 'Noto Sans Arabic', Tahoma, sans-serif; }
+
+/* A sentence written in the other script keeps its own punctuation order. */
+[dir="rtl"] :is(h1, .subtitle, .card h3, .card li) { unicode-bidi: plaintext; text-align: right; }
+
+[dir="rtl"] .header { padding-right: 0; padding-left: calc(var(--archify-toolbar-reserve-rem) * 1rem); }
+[dir="rtl"] .subtitle { margin-left: 0; margin-right: 1.375rem; }
+[dir="rtl"] .toolbar {
+  right: auto !important;
+  left: max(1rem, calc((100vw - min(100vw - 4rem, var(--archify-reader-width, 1440px))) / 2));
+}
+html[dir="rtl"][data-present="true"]:not([data-embed="true"]) .toolbar { left: 1rem; }
+[dir="rtl"] .toolbar .preset-menu, [dir="rtl"] .toolbar .export-menu { right: auto; left: 0; }
+[dir="rtl"] .toolbar .preset-menu.open, [dir="rtl"] .toolbar .export-menu.open { transform-origin: top left; }
+[dir="rtl"] .toolbar .preset-option, [dir="rtl"] .toolbar .export-menu button,
+[dir="rtl"] .focus-chip button, [dir="rtl"] .diagram-guide-action, [dir="rtl"] .node-finder button { text-align: right; }
+[dir="rtl"] .diagram-nav { right: auto; left: 1rem; }
+[dir="rtl"] .diagram-nav [data-view="out"] { border-radius: 0 0.5rem 0.5rem 0; margin-left: 0; margin-right: 0.375rem; }
+[dir="rtl"] .diagram-nav [data-view="in"] { border-radius: 0.5rem 0 0 0.5rem; margin-left: 0; margin-right: -0.0625rem; }
+[dir="rtl"] .diagram-nav [data-view="reset"] { margin-left: 0; margin-right: -0.0625rem; }
+[dir="rtl"] .diagram-nav [data-view="reset"]::after, [dir="rtl"] .diagram-nav [data-view="in"]::after { left: auto; right: 0; }
+[dir="rtl"] .diagram-nav #btn-node-finder { margin-left: 0; margin-right: 0.375rem; }
+[dir="rtl"] .diagram-nav #btn-node-finder::before { left: auto; right: -0.19rem; }
+[dir="rtl"] .overview-map:not([data-docked="true"]), [dir="rtl"] .overview-map-feedback { right: auto; left: 1rem; }
+[dir="rtl"] .focus-chip, [dir="rtl"] .node-finder { left: auto; right: 1rem; }
+[dir="rtl"] .diagram-guide { right: auto; left: 1rem; }
+[dir="rtl"] .focus-chip [dir="ltr"], [dir="rtl"] .focus-chip code, [dir="rtl"] .focus-chip pre { direction: ltr; text-align: left; }
+[dir="rtl"] .card li { padding-left: 0 !important; padding-right: 0.9rem; }
+[dir="rtl"] .card li::before { left: auto; right: 0.2rem; }
+html[dir="rtl"][data-preset="blueprint"] .card::before { left: auto; right: 1rem; }
+html[dir="rtl"][data-preset="editorial"] .card::before { left: auto; right: 1.25rem; }
+html[dir="rtl"][data-preset="editorial"] .diagram-container::after { right: auto; left: 1.25rem; }
+[dir="rtl"] #direct-edit-help dd { text-align: left; }
+
+@media screen and (min-width: 721px) {
+  [dir="rtl"] .header { padding-right: 0; padding-left: var(--archify-toolbar-space, calc(var(--archify-toolbar-reserve-rem) * 1rem)); }
+  [dir="rtl"] .header[data-toolbar-above] { padding: var(--archify-toolbar-height) 0 0; }
+}
+@media (max-width: 720px) {
+  [dir="rtl"] .header,
+  html[dir="rtl"]:is([data-preset="signal-flow"], [data-preset="blueprint"], [data-preset="editorial"]) .header { padding-left: 0; padding-right: 0; }
+  [dir="rtl"] .subtitle { margin-right: 0; }
+  [dir="rtl"] .toolbar, html[dir="rtl"][data-present="true"]:not([data-embed="true"]) .toolbar { left: auto; margin-left: 0; margin-right: auto; }
+  [dir="rtl"] .toolbar .preset-menu, [dir="rtl"] .toolbar .export-menu { left: 1rem; right: 1rem; }
+  [dir="rtl"] .diagram-nav { left: 0.5rem; }
+  [dir="rtl"] .overview-map:not([data-docked="true"]), [dir="rtl"] .overview-map-feedback { left: 0.5rem; }
+  [dir="rtl"] .focus-chip, [dir="rtl"] .node-finder { right: 0.5rem; }
+  [dir="rtl"] .diagram-guide { left: 0.5rem; right: 0.5rem; }
+}

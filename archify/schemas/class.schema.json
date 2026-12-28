@@ -31,6 +31,9 @@
         "locale": {
           "$ref": "common.schema.json#/$defs/locale"
         },
+        "direction": {
+          "$ref": "common.schema.json#/$defs/direction"
+        },
         "translations": {
           "$ref": "common.schema.json#/$defs/translations"
         },

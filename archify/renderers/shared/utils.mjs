@@ -95,6 +95,18 @@ const SIGIL_SHAPE = {
   bell: `<path d="M8 1.5v1M2.2 11.5c1.3-1.4 1.6-2.6 1.6-4.7a4.2 4.2 0 1 1 8.4 0c0 2.1.3 3.3 1.6 4.7ZM6.5 14a2.5 2.5 0 0 0 3 0"/>`,
   chart: `<path d="M2 2v11a1 1 0 0 0 1 1h11M5.5 11V8m3.6 3V3m3.6 8V6"/>`,
   eye: `<path d="M1 8s2.6-4.8 7-4.8S15 8 15 8s-2.6 4.8-7 4.8S1 8 1 8Z"/><circle cx="8" cy="8" r="2"/>`,
+  // Legal set.
+  scales: `<path d="M8 2v11.5M5 13.5h6M3 4.5h10M3 4.5 1.2 9h3.6ZM13 4.5 11.2 9h3.6Z"/>`,
+  gavel: `<path d="m6.2 4.6 2.1-2.1 4.2 4.2-2.1 2.1ZM8.3 6.7l-5.9 6M8.5 14h6"/>`,
+  court: `<path d="M1.5 6 8 2l6.5 4ZM3.5 6v6M6.5 6v6M9.5 6v6M12.5 6v6M2 12h12M1.5 14h13"/>`,
+  contract: `<path d="M9.5 1.5H4.3A1.3 1.3 0 0 0 3 2.8v10.4a1.3 1.3 0 0 0 1.3 1.3h7.4a1.3 1.3 0 0 0 1.3-1.3V5ZM5.5 5H8M5.5 7.5h5M5.3 11.6c.8-1.6 1.6-1.6 1.6-.4s.9.8 1.4.1.8.5 2.4.3"/>`,
+  exhibit: `<path d="m13 7.3-5 5A3 3 0 0 1 3.7 8l5.4-5.4a2 2 0 0 1 2.9 2.9l-5.3 5.3a1 1 0 0 1-1.5-1.4l4.6-4.7"/>`,
+  handshake: `<path d="M1.5 4.5 4.5 3 8 4.5 11.5 3l3 1.5v5l-2 1M1.5 4.5v5l2 1 3.2 2.6a1 1 0 0 0 1.3 0l4.5-3.6-4-3L6.8 8a1 1 0 0 1-1.4-1.4L8 4.5"/>`,
+  coins: `<ellipse cx="6" cy="4.5" rx="4" ry="2"/><path d="M2 4.5v3c0 1.1 1.8 2 4 2M2 7.5v3c0 1.1 1.8 2 4 2"/><ellipse cx="10.5" cy="9" rx="3.5" ry="1.8"/><path d="M7 9v3c0 1 1.6 1.8 3.5 1.8S14 13 14 12V9"/>`,
+  building: `<path d="M3 14V3a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v11M1.5 14h13M6 5h1M9 5h1M6 8h1M9 8h1M6.5 14v-3h3v3"/>`,
+  home: `<path d="M2 7.5 8 2.5l6 5M3.5 6.5V14h9V6.5M6.5 14v-4h3v4"/>`,
+  people: `<circle cx="6" cy="5" r="2.3"/><path d="M1.8 13.5v-1a4.2 4.2 0 0 1 8.4 0v1M10.3 3a2.3 2.3 0 0 1 0 4.2M11.5 9a4.2 4.2 0 0 1 2.7 3.7v.8"/>`,
+  warning: `<path d="M8 2 15 14H1ZM8 6.5V10M8 12v.2"/>`,
   frontend: `<rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
@@ -313,6 +325,8 @@ const FULLWIDTH_RE = /[\u1100-\u115F\u231A-\u231B\u2329-\u232A\u23E9-\u23EC\u23F
 const VARIATION_SELECTOR_FIRST = 0xfe00;
 const VARIATION_SELECTOR_LAST = 0xfe0f;
 const VARIATION_SELECTOR_EMOJI = 0xfe0f;
+// Hebrew points and bidi controls occupy no advance of their own.
+const HEBREW_MARK_OR_BIDI_RE = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
 
 // Width measurement is pure and the same labels are measured many times per
 // compile, so the unit count is memoized by its input string.
@@ -329,6 +343,7 @@ export function textUnits(text) {
   for (let i = 0; i < chars.length; i += 1) {
     const codePoint = chars[i].codePointAt(0);
     if (codePoint >= VARIATION_SELECTOR_FIRST && codePoint <= VARIATION_SELECTOR_LAST) continue;
+    if (HEBREW_MARK_OR_BIDI_RE.test(chars[i])) continue;
     const next = i + 1 < chars.length ? chars[i + 1].codePointAt(0) : -1;
     if (next === VARIATION_SELECTOR_EMOJI) units += 2;
     else units += FULLWIDTH_RE.test(chars[i]) ? 2 : 1;

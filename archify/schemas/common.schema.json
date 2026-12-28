@@ -12,6 +12,10 @@
       "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
       "maxLength": 35
     },
+    "direction": {
+      "enum": ["ltr", "rtl"],
+      "description": "Reading direction of the scene and the page. Omit it to follow meta.locale: Hebrew, Arabic and other right-to-left languages render right to left. Authored coordinates always count from the reading start."
+    },
     "translations": {
       "type": "object",
       "propertyNames": {
@@ -195,7 +199,18 @@
         "bell",
         "chart",
         "eye",
-        "none"
+        "none",
+        "scales",
+        "gavel",
+        "court",
+        "contract",
+        "exhibit",
+        "handshake",
+        "coins",
+        "building",
+        "home",
+        "people",
+        "warning"
       ]
     },
     "brandMark": {

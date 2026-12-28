@@ -21,6 +21,7 @@ import {
 import { registerLocale, localeDiagnostics } from './i18n.mjs';
 import { prepareDiagramBrandMarks } from './brand-marks.mjs';
 import { NATIVE_DIAGRAM_TYPES } from './diagram-types.mjs';
+import { markDocumentDirection, mirrorScene, resolveDirection, rtlTemplate } from './direction.mjs';
 import {
   collectExplanations,
   collectPayloads,
@@ -272,10 +273,23 @@ export function renderDiagramHtml({ template, diagramType, meta, svg, cards, sou
   });
 }
 
+// Layout, routing and repair always run in the canonical left-to-right space.
+// Only the published artifact is reflected, so every candidate comparison and
+// quality gate before this point stays direction-free.
+function renderDirectedHtml(content) {
+  const direction = resolveDirection(content.meta);
+  if (direction !== 'rtl') return renderDiagramHtml(content);
+  return markDocumentDirection(renderDiagramHtml({
+    ...content,
+    template: rtlTemplate(content.template, content.meta.locale),
+    svg: mirrorScene(content.svg),
+  }), direction);
+}
+
 // Common CLI tail: fill the template and write the standalone HTML file.
 export function writeDiagram({ outPath, layoutReport = null, warnings = [], ...content }) {
   if (!START_TYPES.has(content.diagramType)) throw new Error(`writeDiagram: unknown diagram type ${JSON.stringify(content.diagramType)}`);
-  publishOutputAtomically(outPath, renderDiagramHtml(content));
+  publishOutputAtomically(outPath, renderDirectedHtml(content));
   // The CLI supplies this private path only for an owned validation directory.
   const layoutReportPath = rendererEnv().ARCHIFY_LAYOUT_REPORT_PATH;
   if (layoutReportPath) {
