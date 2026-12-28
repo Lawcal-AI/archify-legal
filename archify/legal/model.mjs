@@ -149,6 +149,8 @@ const SEVERITY = {
   'event-after-update': 'medium',
   'allegation-without-author': 'medium',
   'task-overdue': 'medium',
+  'document-missing': 'medium',
+  'document-requested': 'low',
   'document-unused': 'low',
   'document-undated': 'low',
   'task-without-owner': 'low',
@@ -195,7 +197,9 @@ function collectFindings(file, documents) {
     if (task.status !== 'done' && !task.owner) add('task-without-owner', task.id, task.title);
   }
   for (const doc of file.documents) {
-    if (!cited.has(doc.id) && (file.claims.length || file.events.length)) add('document-unused', doc.id, doc.title);
+    // A missing paper matters even when nothing cites it yet, as in due diligence.
+    if (doc.status === 'missing' || doc.status === 'requested') add(`document-${doc.status}`, doc.id, doc.title);
+    else if (!cited.has(doc.id) && (file.claims.length || file.events.length)) add('document-unused', doc.id, doc.title);
     if (!doc.date && (doc.status ?? 'held') === 'held') add('document-undated', doc.id, doc.title);
   }
   const rank = { high: 0, opening: 1, medium: 2, low: 3 };

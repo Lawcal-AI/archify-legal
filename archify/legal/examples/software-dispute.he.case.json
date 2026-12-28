@@ -90,12 +90,12 @@
     { "id": "defence-step", "title": "הגנה ותביעה שכנגד", "actor": "theirs", "status": "done", "date": "2025-09-14" },
     { "id": "reply", "title": "כתב הגנה שכנגד", "actor": "ours", "status": "done", "date": "2025-11-02" },
     { "id": "expert-step", "title": "חוות דעת מומחה", "actor": "court", "status": "done", "date": "2026-02-08" },
-    { "id": "discovery", "title": "גילוי ועיון", "actor": "ours", "status": "current", "note": "ממתינים לנתוני המכירות של הרשת." },
-    { "id": "mediation", "title": "גישור", "actor": "theirs", "status": "optional", "after": ["discovery"] },
+    { "id": "discovery", "title": "גילוי ועיון", "actor": "joint", "status": "current", "note": "ממתינים לנתוני המכירות של הרשת." },
+    { "id": "mediation", "title": "גישור", "actor": "joint", "status": "optional", "after": ["discovery"] },
     { "id": "pretrial", "title": "קדם משפט", "actor": "court", "status": "upcoming", "date": "2026-05-12", "after": ["discovery"] },
     { "id": "affidavits", "title": "תצהירי עדות", "actor": "ours", "status": "upcoming", "after": ["pretrial"] },
     { "id": "hearing", "title": "ישיבת הוכחות", "actor": "court", "status": "upcoming", "after": ["affidavits"] },
-    { "id": "summations", "title": "סיכומי הצד שכנגד", "actor": "theirs", "status": "upcoming", "after": ["hearing"] },
+    { "id": "summations", "title": "סיכומי הצדדים", "actor": "joint", "status": "upcoming", "after": ["hearing"] },
     { "id": "judgment", "title": "פסק דין", "actor": "court", "status": "upcoming", "after": ["summations"] }
   ],
   "deadlines": [

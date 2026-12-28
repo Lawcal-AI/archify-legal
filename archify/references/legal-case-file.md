@@ -52,9 +52,9 @@ Open points are listed on the page, most serious first:
 - **High**: an element with no evidence, a claim with no elements, an event with no source,
   reliance on a document not in hand, a deadline that has passed or that nobody checked.
 - **Opening**: an element of the other side's claim that nothing in hand supports.
-- **Medium**: documents that point both ways, a citation with no page, a claim or deadline with no
+- **Medium**: documents that point both ways, a missing document, a citation with no page, a claim or deadline with no
   legal basis, an allegation with no author, a late task.
-- **Low**: a document nobody cites, a document with no date, a task with no owner.
+- **Low**: a document still on request, a document nobody cites, a document with no date, a task with no owner.
 
 `--strict` makes `check` and `build` exit 1 while a high point is open. `--json` prints the same
 findings for another program.

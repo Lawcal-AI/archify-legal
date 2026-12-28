@@ -115,7 +115,7 @@ footer { max-width: 78rem; margin: 4rem auto 0; padding: 1.25rem 2rem 2.5rem; bo
   main, .top { padding-inline: 1rem; } footer { padding-inline: 1rem; }
   .map, .map.half, .map.wide { grid-column: span 6; } .map.wide img { height: 15rem; }
   .sum { grid-template-columns: 1fr 1fr; gap: 1rem 0; } .sum div, .sum div:first-child { padding-inline: 0 0.5rem; border: 0; }
-  .matrix tbody th { min-width: 9.5rem; } .bar { align-items: start; }
+  .matrix tbody th { min-width: 9.5rem; } .bar { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {

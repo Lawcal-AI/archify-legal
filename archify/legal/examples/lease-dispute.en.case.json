@@ -62,9 +62,9 @@
     { "id": "issue", "title": "Claim issued", "actor": "theirs", "status": "done", "date": "2025-07-01" },
     { "id": "defence", "title": "Defence and counterclaim", "actor": "ours", "status": "done", "date": "2025-08-12" },
     { "id": "directions", "title": "Directions", "actor": "court", "status": "done", "date": "2025-10-20" },
-    { "id": "disclosure", "title": "Disclosure", "actor": "ours", "status": "current" },
-    { "id": "settle", "title": "Settlement talks", "actor": "theirs", "status": "optional", "after": ["disclosure"] },
-    { "id": "statements", "title": "Witness statements", "actor": "ours", "status": "upcoming", "after": ["disclosure"] },
+    { "id": "disclosure", "title": "Disclosure", "actor": "joint", "status": "current" },
+    { "id": "settle", "title": "Settlement talks", "actor": "joint", "status": "optional", "after": ["disclosure"] },
+    { "id": "statements", "title": "Witness statements", "actor": "joint", "status": "upcoming", "after": ["disclosure"] },
     { "id": "trial", "title": "Trial", "actor": "court", "status": "upcoming", "after": ["statements"] }
   ],
   "deadlines": [

@@ -61,6 +61,11 @@ test('findings catch missing sources, unread documents and unchecked dates', () 
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
 });
 
+test('a missing document is reported even when nothing cites it', () => {
+  const found = loadCase(minimal({ kind: 'project' })).findings.find((finding) => finding.code === 'document-missing');
+  assert.equal(found?.severity, 'medium');
+});
+
 test('broken references, impossible dates and loops stop the build', () => {
   const fails = (changes, pattern) => assert.throws(() => loadCase(minimal(changes)), (error) => error instanceof CaseFileError && pattern.test(error.message));
   fails({ claims: [claim([{ doc: 'nope' }])] }, /points to "nope"/);
