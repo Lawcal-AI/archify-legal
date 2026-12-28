@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { mirrorPath, mirrorScene, resolveDirection, rtlTemplate } from '../archify/renderers/shared/direction.mjs';
+import { mirrorPath, mirrorScene, resolveDirection, rtlTemplate, withHebrewFont } from '../archify/renderers/shared/direction.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const cli = path.join(root, 'archify/bin/archify.mjs');
@@ -91,3 +91,9 @@ for (const type of TYPES) {
     if (english.status === 0) assert.doesNotMatch(fs.readFileSync(path.join(folder, 'english.html'), 'utf8'), /archify-rtl|data-scene-direction|Heebo/);
   });
 }
+
+test('pages with an English frame get the Hebrew font only when they hold Hebrew', () => {
+  const english = '<html><head></head><body>Lease</body></html>';
+  assert.equal(withHebrewFont(english), english);
+  assert.match(withHebrewFont(english.replace('Lease', 'חוזה')), /font-family: 'Heebo'/);
+});

@@ -46,7 +46,7 @@ The same file format plans a deal: tasks, owners, dependencies, blocked work and
 
 ## Hebrew that reads properly
 
-In Archify 3.5.0 a Hebrew diagram still runs left to right, with English controls and a fallback font. Here the drawing, menus, legends, search, exports and keyboard hints all follow the reading direction, and the fonts are included.
+In Archify 3.5.0 a Hebrew diagram still runs left to right, with English controls and a fallback font. Here the drawing, menus, legends, search, exports and keyboard hints all follow the reading direction, and the Hebrew font is included.
 
 ![The same Hebrew diagram in Archify and in Archify Legal](docs/images/before-after.webp)
 
@@ -115,6 +115,6 @@ Bug reports and corrections to the Hebrew or the legal terms are welcome. Read [
 
 ## License and credits
 
-[Apache License 2.0](LICENSE), the same as Archify. Earlier contributions remain under [MIT](LICENSE-MIT). [FORK.md](archify/FORK.md) lists what this fork changed. Archify itself grew from [architecture-diagram-generator](https://github.com/Cocoon-AI/architecture-diagram-generator) by Cocoon AI. The Hebrew typefaces are [Heebo](https://github.com/OdedEzer/heebo) and [Frank Ruhl Libre](https://github.com/fontef/frankruhllibre), under the SIL Open Font License.
+[Apache License 2.0](LICENSE), the same as Archify. Earlier contributions remain under [MIT](LICENSE-MIT). [FORK.md](archify/FORK.md) lists what this fork changed. Archify itself grew from [architecture-diagram-generator](https://github.com/Cocoon-AI/architecture-diagram-generator) by Cocoon AI. The Hebrew typeface is [Heebo](https://github.com/OdedEzer/heebo), under the SIL Open Font License.
 
 This project is not affiliated with or endorsed by the Archify project.

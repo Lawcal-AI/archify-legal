@@ -44,7 +44,7 @@
 
 ## עברית שנקראת כמו שצריך
 
-ב־Archify 3.5.0 תרשים בעברית עדיין נבנה משמאל לימין, עם כפתורים באנגלית וגופן חלופי. כאן השרטוט, התפריטים, המקרא, החיפוש והייצוא הולכים לפי כיוון הקריאה, והגופנים כלולים.
+ב־Archify 3.5.0 תרשים בעברית עדיין נבנה משמאל לימין, עם כפתורים באנגלית וגופן חלופי. כאן השרטוט, התפריטים, המקרא, החיפוש והייצוא הולכים לפי כיוון הקריאה, והגופן העברי כלול.
 
 ![אותו תרשים בעברית ב־Archify וב־Archify Legal](docs/images/before-after.webp)
 
@@ -106,7 +106,7 @@ node archify/bin/legal.mjs build archify/legal/examples/software-dispute.he.case
 
 ## רישיון וקרדיטים
 
-[Apache License 2.0](LICENSE), כמו Archify. תרומות מוקדמות נשארות תחת [MIT](LICENSE-MIT). רשימת השינויים נמצאת ב־[FORK.md](archify/FORK.md). הגופנים הם [Heebo](https://github.com/OdedEzer/heebo) ו־[פרנק רוהל ליברה](https://github.com/fontef/frankruhllibre), תחת SIL Open Font License.
+[Apache License 2.0](LICENSE), כמו Archify. תרומות מוקדמות נשארות תחת [MIT](LICENSE-MIT). רשימת השינויים נמצאת ב־[FORK.md](archify/FORK.md). הגופן הוא [Heebo](https://github.com/OdedEzer/heebo), תחת SIL Open Font License.
 
 הפרויקט אינו קשור לפרויקט Archify ואינו פועל מטעמו.
 

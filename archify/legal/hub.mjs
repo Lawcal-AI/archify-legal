@@ -19,8 +19,8 @@ const face = (family, file, range) => `@font-face{font-family:'${family}';font-w
 const LATIN = 'U+0020-007E,U+00A0-00FF,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC';
 const HEBREW = 'U+0591-05F4,U+200C-200F,U+20AA,U+FB1D-FB4F';
 // Font notices travel with the embedded font files.
-const fontCss = () => `/* Heebo, Copyright 2014 The Heebo Project Authors (https://github.com/OdedEzer/heebo). Frank Ruhl Libre, Copyright 2015 The Frank Ruhl Libre Project Authors (https://github.com/fontef/frankruhllibre). Both under the SIL Open Font License 1.1, https://openfontlicense.org */
-${face('Heebo', 'heebo-latin.woff2', LATIN)}${face('Heebo', 'heebo-hebrew.woff2', HEBREW)}${face('Frank Ruhl Libre', 'frank-ruhl-libre-latin.woff2', LATIN)}${face('Frank Ruhl Libre', 'frank-ruhl-libre-hebrew.woff2', HEBREW)}`;
+const fontCss = () => `/* Heebo, Copyright 2014 The Heebo Project Authors (https://github.com/OdedEzer/heebo). Under the SIL Open Font License 1.1, https://openfontlicense.org */
+${face('Heebo', 'heebo-latin.woff2', LATIN)}${face('Heebo', 'heebo-hebrew.woff2', HEBREW)}`;
 
 const section = (id, title, lead, body) => `<section id="${id}" aria-labelledby="${id}-title"><div class="head"><h2 id="${id}-title">${esc(title)}</h2>${lead ? `<p>${esc(lead)}</p>` : ''}</div>${body}</section>`;
 

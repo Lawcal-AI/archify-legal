@@ -7,6 +7,7 @@
 //   2. `pr build` wires interactive Viewer/Story Artifacts and stays stable for >= 1 minor release.
 //   3. GitLab is confirmed to require static overview images only.
 
+import { hebrewDrawingCss } from '../renderers/shared/direction.mjs';
 import { layoutReportFromSvg } from '../renderers/shared/layout-report.mjs';
 import { softwareNotices } from '../renderers/shared/software-notices.mjs';
 import { assertCamoSafeSvg, loadViewerStyles, parseStylesheet, resolveThemeVariables, svgMetadata } from '../renderers/shared/svg-bake.mjs';
@@ -315,6 +316,7 @@ export function compilePrStorySvg({ story, pack, bakedViews, theme, preset = 'cl
   const timeline = new StoryTimeline(duration, iteration, theme);
   const staticCss = [
     styles.fontCss,
+    hebrewDrawingCss([JSON.stringify(story), ...[...bakedViews.values()].flatMap((themes) => [...themes.values()])].join('')),
     `svg{font-family:${STORY_FONT_FALLBACK}}`,
     `[data-native-key] [data-legend]{display:none}`,
     // A shared node can carry the after-view badge inside the before-view layer.

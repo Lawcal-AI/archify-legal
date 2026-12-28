@@ -1,3 +1,4 @@
+import { withHebrewFont } from '../renderers/shared/direction.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,6 +54,12 @@ const STAGE_LABELS = {
     playbackTime: '스토리 재생 시간', steps: '스토리 단계',
     exporting: '1080p 동영상 내보내는 중…',
     hint: '스페이스바 재생/일시정지 · 단계를 클릭해 이동 · P 프레젠테이션 · ← → 단계 이동 · 오프라인 1080p 60fps MP4 / WebM 스트리밍 내보내기',
+  },
+  he: {
+    play: 'הפעלה', previous: 'השלב הקודם', next: 'השלב הבא', video: 'וידאו',
+    playbackTime: 'מיקום בסיפור', steps: 'שלבי הסיפור',
+    exporting: 'מייצא וידאו 1080p…',
+    hint: 'רווח להפעלה והשהיה · לחיצה על שלב מדלגת אליו · P להצגה · ← → למעבר בין שלבים · ייצוא MP4 / WebM ב־1080p ו־60fps גם בלי רשת',
   },
   ar: {
     play: 'تشغيل', previous: 'اللقطة السابقة', next: 'اللقطة التالية', video: 'فيديو',
@@ -217,7 +224,7 @@ export function buildStoryStageHtml({ plan, stageSvg, lightSvg, darkSvg, default
     + `</button>`
   )).join('');
 
-  return `<!doctype html>
+  return withHebrewFont(`<!doctype html>
 <html lang="${escapeHtml(plan.locale || 'en')}" data-theme="${defaultTheme}" data-preset="${escapeHtml(preset)}">
 <head>
 <meta charset="utf-8">
@@ -388,5 +395,5 @@ body.is-presenting{padding:0;overflow:hidden}
 <script>(function(){var m=document.querySelector('[data-feedback-menu]');if(!m)return;var s=m.querySelector('summary'),b=m.querySelector('[data-copy-email]'),t=null;document.addEventListener('click',function(e){if(m.open&&!m.contains(e.target))m.open=false;});m.addEventListener('keydown',function(e){if(e.code==='Space'||e.key==='Enter')e.stopPropagation();if(e.key==='Escape'&&m.open){e.stopPropagation();m.open=false;if(s)s.focus({preventScroll:true});}});if(b){var l=b.querySelector('[data-copy-label]'),orig=l?l.textContent:'';b.addEventListener('click',function(){var email=b.getAttribute('data-copy-email')||'';var done=function(ok){if(!l||!ok)return;l.textContent=b.getAttribute('data-copied-text')||'Copied';b.classList.add('is-copied');clearTimeout(t);t=setTimeout(function(){l.textContent=orig;b.classList.remove('is-copied');},1800);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(email).then(function(){done(true);},function(){done(false);});}else{var a=document.createElement('textarea');a.value=email;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;pointer-events:none';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(_){}a.remove();done(ok);}});}})();</script>
 </body>
 </html>
-`;
+`);
 }

@@ -310,6 +310,7 @@ test('story messages and stage chrome cover every bundled locale without collaps
     'zh-TW':{play:'播放',pause:'暫停',present:'簡報',exporting:'正在匯出 1080p 影片…',playbackTime:'講解播放進度',steps:'講解步驟',feedback:'回饋'},
     es:{play:'Reproducir',pause:'Pausar',present:'Presentar',exporting:'Exportando video 1080p…',playbackTime:'Tiempo de reproducción de la historia',steps:'Pasos de la historia',feedback:'Comentarios'},
     ko:{play:'재생',pause:'일시정지',present:'프레젠테이션',exporting:'1080p 동영상 내보내는 중…',playbackTime:'스토리 재생 시간',steps:'스토리 단계',feedback:'피드백'},
+    he:{play:'הפעלה',pause:'השהיה',present:'הצגה',exporting:'מייצא וידאו 1080p…',playbackTime:'מיקום בסיפור',steps:'שלבי הסיפור',feedback:'משוב'},
     ar:{play:'تشغيل',pause:'إيقاف',present:'عرض',exporting:'جارٍ تصدير فيديو 1080p…',playbackTime:'وقت تشغيل القصة',steps:'خطوات القصة',feedback:'ملاحظات'},
     ru:{play:'Воспроизвести',pause:'Пауза',present:'Презентация',exporting:'Экспорт видео 1080p…',playbackTime:'Время воспроизведения истории',steps:'Шаги истории',feedback:'Отзыв'},
     th:{play:'เล่น',pause:'พัก',present:'นำเสนอ',exporting:'กำลังส่งออกวิดีโอ 1080p…',playbackTime:'เวลาเล่นเรื่องราว',steps:'ขั้นตอนเรื่องราว',feedback:'ข้อเสนอแนะ'},

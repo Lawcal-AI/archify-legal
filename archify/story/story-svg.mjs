@@ -1,3 +1,4 @@
+import { hebrewDrawingCss } from '../renderers/shared/direction.mjs';
 import { softwareNotices } from '../renderers/shared/software-notices.mjs';
 import { minimumNodeTextWidth } from '../renderers/shared/text-fit.mjs';
 import {
@@ -1172,6 +1173,7 @@ export function createCompiledStoryTheme({
   const timeline = new StoryTimeline(duration, iteration, theme, switchable);
   const staticCss = [
     styles.fontCss,
+    hebrewDrawingCss([JSON.stringify(plan), ...[...bakedViews.values()].flatMap((themes) => [...themes.values()])].join('')),
     `svg{font-family:${STORY_FONT_FALLBACK}}`,
     `[data-native-key] [data-legend]{display:none}`,
     `[data-story-node-badge] text{font-size:10.5px!important}`,

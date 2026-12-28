@@ -200,24 +200,44 @@ export function mirrorScene(svg) {
 
 const assetText = (name) => fs.readFileSync(new URL(`../../assets/rtl/${name}`, import.meta.url), 'utf8');
 const fontCache = new Map();
+const HEBREW_RANGE = 'U+0591-05F4, U+200C-200F, U+20AA, U+FB1D-FB4F';
 // The vertical metrics are overridden to JetBrains Mono's, so wrapped labels keep
 // the line boxes that every renderer's spacing was measured against.
 function hebrewFontCss() {
   if (!fontCache.has('he')) {
-    const face = (file, range) => `@font-face { font-family: 'Heebo'; font-style: normal; font-weight: 100 900; font-display: swap;
+    const face = (file, range, family = 'Heebo') => `@font-face { font-family: '${family}'; font-style: normal; font-weight: 100 900; font-display: swap;
       ascent-override: 102%; descent-override: 30%; line-gap-override: 0%;
       src: url(data:font/woff2;base64,${fs.readFileSync(new URL(`../../assets/rtl/${file}`, import.meta.url)).toString('base64')}) format('woff2');
       unicode-range: ${range}; }`;
+    fontCache.set('alias', face('heebo-hebrew.woff2', HEBREW_RANGE, 'JetBrains Mono'));
     fontCache.set('he', `/*
 Heebo variable WOFF2 subsets (Hebrew, Latin) from @fontsource-variable/heebo 6.0.0.
 Copyright 2014 The Heebo Project Authors (https://github.com/OdedEzer/heebo)
 Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
 */
 ${face('heebo-latin.woff2', 'U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215')}
-${face('heebo-hebrew.woff2', 'U+0591-05F4, U+200C-200F, U+20AA, U+FB1D-FB4F')}
+${face('heebo-hebrew.woff2', HEBREW_RANGE)}
 `);
   }
   return fontCache.get('he');
+}
+
+const HAS_HEBREW = /[\u05d0-\u05ea]/;
+
+// Pages with an English frame, such as comparisons and stories, still hold
+// Hebrew text. The face covers Hebrew letters only, inside the font the drawing
+// already names, so everything else on the page stays as it was.
+export function hebrewDrawingCss(text) {
+  if (!HAS_HEBREW.test(text)) return '';
+  hebrewFontCss();
+  return fontCache.get('alias');
+}
+export function withHebrewFont(html) {
+  if (!HAS_HEBREW.test(html)) return html;
+  const css = `${hebrewFontCss()}${hebrewDrawingCss(html)}
+body :not(svg, svg *, code, pre) { font-family: 'Heebo', system-ui, 'Segoe UI', sans-serif !important; }
+body :is(h1, h2, h3) { letter-spacing: -0.02em; line-height: 1.15; }`;
+  return html.replace('</head>', () => `<style>${css}</style>\n</head>`);
 }
 
 const MONO_STACK = /(['"])JetBrains Mono\1(?=\s*,)/g;

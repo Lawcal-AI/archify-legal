@@ -7,7 +7,7 @@ This file is the notice of modified files that section 4(b) of the license asks 
 ## Added
 
 - `legal/` and `bin/legal.mjs`: the case file format, its checks, the diagram compiler and the case page
-- `renderers/shared/direction.mjs` and `assets/rtl/`: right-to-left scenes, with the Heebo and Frank Ruhl Libre fonts under the SIL Open Font License 1.1
+- `renderers/shared/direction.mjs` and `assets/rtl/`: right-to-left scenes, with the Heebo font under the SIL Open Font License 1.1
 - `locales/he.json`: the Hebrew interface
 - `references/legal-*.md`
 
@@ -18,6 +18,8 @@ This file is the notice of modified files that section 4(b) of the license asks 
 - `schemas/`: an optional `meta.direction` and the new icon names. `renderers/shared/generated-validators.mjs` is regenerated from them.
 - `locales/manifest.json`: lists Hebrew
 - `delta/architecture-delta.mjs`: a comparison reports a change of direction
+- `story/messages.json`, `story/story-stage-html.mjs`: Hebrew wording for the story player
+- `delta/architecture-delta.mjs`, `story/story-stage-html.mjs`, `story/story-svg.mjs`, `pr/story-svg.mjs`: Hebrew text gets the bundled font
 - `bin/archify.mjs`: the check for new Archify releases is off unless `ARCHIFY_UPDATE_CHECK_DISABLED=0` is set
 - `package.json`
 

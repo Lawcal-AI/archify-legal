@@ -24,6 +24,11 @@
     "viewer.story.switch": "보기 전환: {view}",
     "viewer.story.next": "{view} 보기로 전환"
   },
+  "he": {
+    "viewer.story.label": "סיפור",
+    "viewer.story.switch": "החלפת תצוגה: {view}",
+    "viewer.story.next": "מעבר אל {view}"
+  },
   "ar": {
     "viewer.story.label": "الشرح",
     "viewer.story.switch": "تبديل العرض: {view}",
