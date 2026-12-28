@@ -1,5 +1,4 @@
-import { fixtureRoot } from './helpers/site-artifacts.mjs';
-import { buildGallery } from '../scripts/build-gallery.mjs';
+import { siteArtifact } from './helpers/site-artifacts.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,8 +12,9 @@ function compare(html, name) {
 }
 
 test('broad phase preserves fixture and generated crossing verdicts', async () => {
-  const gallery = await buildGallery(fixtureRoot());
-  for (const { artifact } of gallery.entries) compare(fs.readFileSync(path.join(fixtureRoot(), artifact), 'utf8'), artifact);
+  for (const name of ['agent-tool-call.workflow', 'production-deployment.architecture', 'cache-miss-request.sequence', 'event-stream.dataflow', 'agent-run.lifecycle', 'orders.erd', 'payments.class', 'payment-platform.tree', 'payment-incident.timeline', 'checkout-request.waterfall']) {
+    compare(fs.readFileSync(siteArtifact(`gallery/artifacts/${name}.html`), 'utf8'), name);
+  }
   for (const dir of ['fixtures', '../examples']) {
     const root = fileURLToPath(new URL(dir, import.meta.url));
     for (const name of fs.readdirSync(root, { recursive: true })) {

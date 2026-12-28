@@ -1227,7 +1227,7 @@ test('offline direct editing keeps the camera, history, patch and exports in syn
   }
 
   await t.test('Lifecycle junction dots disappear when a member moves and return on undo and reset', async () => {
-    const fixture = path.join(skillRoot, '..', 'docs/cases/life/job-search.lifecycle.json');
+    const fixture = path.join(skillRoot, '..', 'test/fixtures/job-search.lifecycle.json');
     const artifact = path.join(tmp, 'direct-edit-lifecycle-junction.html');
     await renderFixture('lifecycle', fixture, artifact);
     await open('', artifact);

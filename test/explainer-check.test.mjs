@@ -110,8 +110,8 @@ test('Explainer ignores Shadow DOM text in a body detached by a frameset', () =>
   assert.ok(result.diagnostics.every(({ code }) => code !== 'explainer/unsupported-shadow-dom'));
 });
 
-test('historical and freshly rendered Explainers still pass validation', () => {
-  for (const name of ['finalize-delivery', 'first-rental', 'p99-tail-latency', 'tls-first-visit']) {
+test('freshly rendered Explainers still pass validation', () => {
+  for (const name of ['first-rental', 'p99-tail-latency', 'tls-first-visit']) {
     const file = siteArtifact(`cases/explainer/${name}.html`);
     const result = checkExplainerHtml(fs.readFileSync(file, 'utf8'), { file });
     assert.deepEqual(result.diagnostics, [], name);

@@ -60,7 +60,7 @@ async function refreshExit(refresh) {
 }
 
 function env(testFixture) {
-  return { ...process.env,
+  return { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '0', ARCHIFY_UPDATE_NOTICE_DISABLED: '0',
     ARCHIFY_UPDATE_RELEASE_PATH: testFixture.releasePath,
     ARCHIFY_UPDATE_CACHE_DIRECTORY: testFixture.cacheDirectory,
   };

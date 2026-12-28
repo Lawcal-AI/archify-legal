@@ -1,11 +1,12 @@
 {
-  "name": "archify",
+  "name": "archify-legal",
   "version": "3.5.0",
   "private": true,
   "type": "module",
   "description": "JSON-IR diagram renderers (architecture / workflow / sequence / dataflow / lifecycle / erd / class / tree / timeline / waterfall).",
   "license": "Apache-2.0",
   "bin": {
+    "archify-legal": "./bin/legal.mjs",
     "archify": "./bin/archify.mjs"
   },
   "engines": {
@@ -19,9 +20,6 @@
     "check:brand-marks": "node scripts/generate-brand-marks.mjs --check",
     "generate:validators": "node scripts/generate-validators.mjs",
     "check:validators": "node scripts/generate-validators.mjs --check",
-    "check:release-identity": "node ../scripts/check-release-identity.mjs",
-    "build:gallery": "node ../scripts/build-gallery.mjs",
-    "build:readme-showcase": "node ../scripts/build-readme-showcase.mjs",
     "test:webm": "npm --prefix .. run test:webm",
     "test:browser": "npm --prefix .. run test:browser",
     "test": "npm --prefix .. test",

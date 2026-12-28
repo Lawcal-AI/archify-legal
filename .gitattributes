@@ -1,10 +1,6 @@
 # Generated diagram artifacts and built documentation surfaces.
 # Keep source templates and the hand-authored landing page visible to Linguist.
 /examples/*.html linguist-generated=true
-/docs/cases/*.architecture.evidence.json linguist-generated=true
-/docs/cases/*.architecture.visual-check.html linguist-generated=true
-/docs/cases/explainer/finalize-delivery.html linguist-generated=true
-/experiments/**/*.html linguist-generated=true
 
 # Deterministic build outputs committed for zero-install and release verification.
 /archify/assets/template.html linguist-generated=true
@@ -18,5 +14,5 @@
 # See issue #144: tracked files materialized as CRLF on Windows, breaking byte-exact checks.
 * text=auto eol=lf
 
-# Release archives contain binary bytes and must not be line-normalized.
-archify.zip binary
+# README pictures.
+*.webp binary

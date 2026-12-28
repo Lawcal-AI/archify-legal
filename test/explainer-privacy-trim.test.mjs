@@ -148,7 +148,7 @@ function legacyExplainer(dir, name) {
   const bundle = unpackPageBundle(JSON.parse(script.text));
   delete bundle.draftOmitted;
   bundle.sourcePath = `${name}.archify.md`;
-  bundle.sourceText = fs.readFileSync(path.join('docs/cases/explainer', bundle.sourcePath), 'utf8');
+  bundle.sourceText = fs.readFileSync(path.join('test/fixtures/explainer-cases', bundle.sourcePath), 'utf8');
   bundle.digest = createHash('sha256').update(JSON.stringify({ ...bundle, digest: undefined })).digest('hex');
   const payload = JSON.stringify(packPageBundle(bundle)).replace(/[<>&\u2028\u2029]/g,
     char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
