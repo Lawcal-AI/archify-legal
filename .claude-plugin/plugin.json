@@ -1,29 +1,25 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "archify",
-  "version": "3.5.0",
-  "description": "Local-first architecture, workflow, sequence, data-flow, lifecycle, ERD, class, tree, timeline, waterfall, explainer, and PR-diff diagrams with standalone HTML, SVG/Excalidraw/WebM/PPTX export, and repository code analysis.",
+  "name": "archify-legal",
+  "version": "1.0.0",
+  "description": "Turn legal cases and projects into interactive maps with a computed proof matrix. Hebrew right to left and English.",
   "author": {
-    "name": "tt-a1i",
-    "url": "https://github.com/tt-a1i"
+    "name": "chen-friedman",
+    "url": "https://github.com/chen-friedman"
   },
-  "homepage": "https://archify.si",
-  "repository": "https://github.com/tt-a1i/archify",
+  "homepage": "https://github.com/chen-friedman/archify-legal",
+  "repository": "https://github.com/chen-friedman/archify-legal",
   "license": "Apache-2.0",
   "keywords": [
-    "architecture",
-    "diagrams",
-    "workflow",
-    "sequence",
-    "dataflow",
-    "lifecycle",
-    "erd",
-    "code-analysis",
-    "pr-review",
-    "visualization"
+    "legal",
+    "litigation",
+    "evidence",
+    "timeline",
+    "hebrew",
+    "rtl",
+    "diagrams"
   ],
   "skills": [
-    "./archify",
-    "./archify-pr"
+    "./archify"
   ]
 }

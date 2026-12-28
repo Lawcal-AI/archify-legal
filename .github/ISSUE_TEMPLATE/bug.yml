@@ -1,0 +1,21 @@
+name: Bug
+description: Something is drawn, checked or worded wrongly
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not include real case material.** Use invented names and documents. / **אין לצרף חומר מתיק אמיתי.**"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: A small invented case file that shows it
+      render: json
+  - type: input
+    id: env
+    attributes:
+      label: Node version, operating system and browser
