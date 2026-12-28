@@ -39,6 +39,21 @@ test('proof status comes from documents in hand and nothing else', () => {
   assert.throws(() => statusOf([], { element: { status: 'supported' } }), /unknown field "status"/);
 });
 
+test("a party's own word is shown but is not proof", () => {
+  const own = { doc: 'held', at: 'para. 1', effect: 'asserts' };
+  assert.equal(statusOf([own]), 'asserted');
+  assert.equal(statusOf([own, { doc: 'held', at: 'p. 2' }]), 'supported');
+  assert.ok(codes(loadCase(minimal({ claims: [claim([own])] }))).includes('element-asserted'));
+  assert.ok(codes(loadCase(minimal({ claims: [claim([own], { claim: { by: 'them', against: 'us' } })] }))).includes('opponent-asserted'));
+  assert.ok(codes(loadCase(minimal({ claims: [claim([{ doc: 'held', at: 'p. 1', effect: 'contradicts' }])] }))).includes('element-contradicted'));
+});
+
+test('an admission cited twice is drawn once', () => {
+  const same = { doc: 'held', at: 'para. 2' };
+  const [element] = loadCase(minimal({ claims: [claim([same, { doc: 'held', at: 'para. 3' }], { element: { admitted: same } })] })).claims[0].elements;
+  assert.deepEqual(element.evidence.map((item) => item.at), ['para. 3']);
+});
+
 test("a hole in the other side's claim is an opening, not a task", () => {
   const ours = loadCase(minimal({ claims: [claim([])] }));
   const theirs = loadCase(minimal({ claims: [claim([], { claim: { by: 'them', against: 'us' } })] }));

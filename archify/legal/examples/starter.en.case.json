@@ -71,7 +71,6 @@
       "title": "Breach of contract",
       "by": "client",
       "against": "opponent",
-      "basis": "Clause or statute, checked by a lawyer",
       "elements": [
         {
           "id": "formed",

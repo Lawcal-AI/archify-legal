@@ -90,6 +90,9 @@ function referenceErrors(file) {
       citations(element.evidence, `${at}/evidence`);
     });
   });
+  for (const section of ['procedure', 'deadlines']) {
+    file[section].forEach((item, index) => citations(item.sources, `/${section}/${index}/sources`));
+  }
   for (const section of ['procedure', 'tasks']) {
     file[section].forEach((item, index) => (item.after ?? []).forEach((id, position) => check(section, id, `/${section}/${index}/after/${position}`)));
     const cycle = findCycle(file[section]);
@@ -127,21 +130,27 @@ function findCycle(items) {
 export function elementStatus(element, documents) {
   const held = (id) => (documents.get(id)?.status ?? 'held') === 'held';
   const usable = (element.evidence ?? []).filter((item) => held(item.doc));
-  const supports = usable.some((item) => item.effect !== 'contradicts');
+  const supports = usable.some((item) => (item.effect ?? 'supports') === 'supports');
   const contradicts = usable.some((item) => item.effect === 'contradicts');
   if (element.admitted && held(element.admitted.doc)) return 'admitted';
   if (supports && contradicts) return 'contested';
-  return supports ? 'supported' : 'gap';
+  if (supports) return 'supported';
+  // A party saying so is a position, not proof of it.
+  return usable.some((item) => item.effect === 'asserts') ? 'asserted' : 'gap';
 }
+export const unproven = (element) => element.status === 'gap' || element.status === 'asserted';
 
 const SEVERITY = {
   'claim-without-elements': 'high',
   'element-gap': 'high',
+  'element-asserted': 'high',
+  'element-contradicted': 'high',
   'event-without-source': 'high',
   'deadline-overdue': 'high',
   'deadline-unconfirmed': 'high',
   'cited-document-not-held': 'high',
   'opponent-gap': 'opening',
+  'opponent-asserted': 'opening',
   'element-contested': 'medium',
   'evidence-without-pinpoint': 'medium',
   'deadline-without-basis': 'medium',
@@ -169,11 +178,15 @@ function collectFindings(file, documents) {
   };
   for (const claim of file.claims) {
     if (claim.elements.length === 0) add('claim-without-elements', claim.id, claim.title);
-    if (!claim.basis) add('claim-without-basis', claim.id, claim.title);
+    if (!claim.basis && !claim.opposing) add('claim-without-basis', claim.id, claim.title);
     for (const element of claim.elements) {
       // A hole in the other side's claim is their problem and our opening.
-      if (element.status === 'gap') add(claim.opposing ? 'opponent-gap' : 'element-gap', element.id, element.title, { claim: claim.id });
-      if (claim.opposing && element.status === 'gap') { (element.evidence ?? []).forEach((source) => cited.add(source.doc)); continue; }
+      if (unproven(element)) {
+        const against = element.evidence.some((source) => source.effect === 'contradicts' && documents.get(source.doc).status === 'held');
+        const kind = element.status === 'asserted' ? 'asserted' : 'gap';
+        add(claim.opposing ? `opponent-${kind}` : against ? 'element-contradicted' : `element-${kind}`, element.id, element.title, { claim: claim.id });
+      }
+      if (claim.opposing && unproven(element)) { (element.evidence ?? []).forEach((source) => cited.add(source.doc)); continue; }
       if (element.status === 'contested') add('element-contested', element.id, element.title, { claim: claim.id });
       if (element.admitted) cite(element.admitted, element.title, element.id);
       for (const source of element.evidence ?? []) cite(source, element.title, element.id);
@@ -185,12 +198,14 @@ function collectFindings(file, documents) {
     if (toDay(event.date) > today) add('event-after-update', event.id, event.title);
     for (const source of event.sources ?? []) cite(source, event.title, event.id);
   }
+  for (const step of file.procedure) for (const source of step.sources ?? []) cite(source, step.title, step.id);
   for (const relation of file.relations) for (const source of relation.sources ?? []) cite(source, relation.label, relation.from);
   for (const deadline of file.deadlines) {
     if (deadline.status === 'done') continue;
     if (toDay(deadline.date) < today) add('deadline-overdue', deadline.id, deadline.title);
     if (!deadline.confirmed_by) add('deadline-unconfirmed', deadline.id, deadline.title);
-    if (!deadline.basis) add('deadline-without-basis', deadline.id, deadline.title);
+    for (const source of deadline.sources ?? []) cite(source, deadline.title, deadline.id);
+    if (!deadline.basis && !deadline.sources?.length) add('deadline-without-basis', deadline.id, deadline.title);
   }
   for (const task of file.tasks) {
     if (task.status !== 'done' && task.end && toDay(task.end) < today) add('task-overdue', task.id, task.title);
@@ -235,7 +250,11 @@ export function loadCase(raw) {
   const side = new Map(file.parties.map((party) => [party.id, party.side]));
   for (const claim of file.claims) {
     claim.opposing = side.get(claim.by) === 'theirs';
-    claim.elements = claim.elements.map((element) => ({ evidence: [], ...element, status: elementStatus(element, documents) }));
+    claim.elements = claim.elements.map((element) => {
+      // An admission is drawn as evidence already; the same passage counts once.
+      const evidence = (element.evidence ?? []).filter((item) => !(element.admitted && item.doc === element.admitted.doc && item.at === element.admitted.at));
+      return { ...element, evidence, status: elementStatus(element, documents) };
+    });
   }
   file.events.sort((a, b) => a.date.localeCompare(b.date));
   file.deadlines.sort((a, b) => a.date.localeCompare(b.date));

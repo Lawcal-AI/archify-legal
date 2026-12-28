@@ -8,8 +8,8 @@ const DOC_ICON = { contract: 'contract', letter: 'mail', email: 'mail', invoice:
 const RELATION_VARIANT = { contract: 'default', claim: 'security', money: 'emphasis', representation: 'dashed', control: 'default', other: 'dashed' };
 const STEP_TYPE = { done: 'backend', current: 'cloud', upcoming: 'external', optional: 'database' };
 const TASK_TYPE = { done: 'backend', active: 'cloud', upcoming: 'external', blocked: 'security' };
-const PROOF_TYPE = { admitted: 'frontend', supported: 'backend', contested: 'cloud', gap: 'security' };
-const PROOF_ICON = { admitted: 'handshake', supported: 'success', contested: 'scales', gap: 'warning' };
+const PROOF_TYPE = { admitted: 'frontend', supported: 'backend', contested: 'cloud', asserted: 'external', gap: 'security' };
+const PROOF_ICON = { admitted: 'handshake', supported: 'success', contested: 'scales', asserted: 'person', gap: 'warning' };
 const EVENT_KIND = { agreed: 'recovery', alleged: 'action', disputed: 'alert', determined: 'change' };
 const ALL_TYPES = ['frontend', 'backend', 'database', 'cloud', 'security', 'messagebus', 'external'];
 
@@ -119,18 +119,25 @@ function proofCards(file, element, t) {
     const doc = file.byId.documents.get(use.doc);
     const held = doc.status === 'held';
     const against = use.effect === 'contradicts';
+    const asserts = use.effect === 'asserts';
     const where = [doc.exhibit, held ? use.at : t(`docStatus.${doc.status}`)].filter(Boolean).join(' · ');
     return {
       label: fit(doc.title, ROOM.proof),
       sublabel: fit(where, ROOM.minor) || undefined,
-      type: held ? (use.admitted ? 'frontend' : against ? 'messagebus' : 'backend') : 'security',
+      type: held ? (use.admitted ? 'frontend' : against ? 'messagebus' : asserts ? 'external' : 'backend') : 'security',
       icon: DOC_ICON[doc.type],
-      variant: held ? (against ? 'security' : 'emphasis') : 'dashed',
+      variant: held ? (against ? 'security' : asserts ? 'default' : 'emphasis') : 'dashed',
       explanation: lines(...uncut([doc.title, ROOM.proof], [where, ROOM.minor]), use.note, doc.note, doc.date && t.date(doc.date)),
-      detail: use.admitted ? t('admittedAt') : against ? t('contradicts') : t('supports'),
+      detail: use.admitted ? t('admittedAt') : t(use.effect ?? 'supports'),
     };
   });
 }
+
+// Who brings the claim, or whose defence it is.
+export const standing = (file, claim, t) => {
+  const name = (id) => file.byId.parties.get(id).name;
+  return claim.kind === 'defence' ? t('defence', { by: name(claim.by) }) : t('against', { by: name(claim.by), against: name(claim.against) });
+};
 
 function claimDiagram(file, claim, t) {
   if (claim.elements.length === 0) return null;
@@ -172,8 +179,8 @@ function claimDiagram(file, claim, t) {
   }));
   return {
     schema_version: 1, diagram_type: 'architecture',
-    meta: meta(file, t, claimPage(claim), claim.title, [t('against', { by: party(claim.by), against: party(claim.against) }), claim.basis].filter(Boolean).join(' · '), {
-      ...legalWords('architecture', t('nounProof'), { database: t('stageClaim'), frontend: t('proofStatus.admitted'), backend: t('proofStatus.supported'), cloud: t('proofStatus.contested'), messagebus: t('contradicts'), security: t('proofStatus.gap') }),
+    meta: meta(file, t, claimPage(claim), claim.title, [standing(file, claim, t), claim.basis].filter(Boolean).join(' · '), {
+      ...legalWords('architecture', t('nounProof'), { database: t('stageClaim'), frontend: t('proofStatus.admitted'), backend: t('proofStatus.supported'), cloud: t('proofStatus.contested'), messagebus: t('contradicts'), external: t('proofStatus.asserted'), security: t('proofStatus.gap') }),
       views: views.length > 1 ? views.slice(0, 5) : undefined,
     }),
     components, connections,
@@ -195,7 +202,7 @@ function procedureDiagram(file, t) {
       id: step.id, lane: step.actor, type: STEP_TYPE[step.status], label: fit(step.title, ROOM.step),
       sublabel: step.date ? t.date(step.date) : step.status === 'current' ? t('stepStatus.current') : undefined,
       icon: { done: 'success', current: 'clock', upcoming: 'waiting', optional: 'handshake' }[step.status],
-      emphasis: step.status === 'current' || undefined, explanation: lines(...uncut([step.title, ROOM.step]), step.note),
+      emphasis: step.status === 'current' || undefined, explanation: lines(...uncut([step.title, ROOM.step]), step.note, citeAll(file, step.sources)),
     })),
     edges: sequenceEdges(file.procedure).map(({ from, to, item }, index) => ({ id: `then-${index + 1}`, from, to, variant: item.status === 'done' || item.status === 'current' ? 'emphasis' : item.status === 'optional' ? 'dashed' : 'default' })),
   };

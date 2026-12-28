@@ -32,7 +32,8 @@ Commands below use `<skill>` for this skill's folder. Node 18 or later is enough
 4. **Build it.** `node <skill>/bin/legal.mjs build <name>.case.json --out <folder>`. Add
    `--browser-check` before handing over a file that someone else will rely on.
 5. **Report.** Link `index.html`. Then say, in the user's language and in a few lines, which
-   elements have no evidence, which deadlines nobody has checked, and what document to ask for next.
+   elements have no evidence or rest on one side's word, which deadlines nobody has checked, and what
+   document to ask for next, starting with whatever the nearest deadline needs.
 
 To update a case, edit the case file, move `meta.as_of` to today and build into the same folder.
 
@@ -43,7 +44,7 @@ To update a case, edit the case file, move `meta.as_of` to today and build into 
   check show it.
 - **Do not upgrade a fact.** `agreed` needs the other side's acceptance, `determined` needs a
   decision by a court or tribunal. Everything else is `alleged` or `disputed`. A party's own
-  document proves that the party said so.
+  document proves only that the party said so: mark it `"effect": "asserts"`.
 - **Record what hurts.** Add evidence that contradicts the client's case with
   `"effect": "contradicts"`. A map that hides it is worse than none.
 - **Never calculate a legal deadline.** Copy dates from an order, a rule the user quoted, or the
@@ -61,7 +62,7 @@ To update a case, edit the case file, move `meta.as_of` to today and build into 
 The compiler works offline and the pages load nothing from the network. Keep the case file and the
 built folder where the user keeps the case. Do not publish, upload or send them, and do not put
 names, case numbers or facts into a web search, unless the user asks for that exact action. Set
-`meta.confidential` when the material is privileged. Use invented names for samples and set
+`meta.confidential` for any real case, since a list of gaps is a lawyer's work product. Use invented names for samples and set
 `meta.fictional`.
 
 ## One diagram, not a case

@@ -9,7 +9,8 @@ Work in this order. Each pass leans on the one before it.
    the client if the file does not make it plain, because it decides what counts as a gap.
 3. **Events.** One event per fact, with the page it comes from. When two documents disagree about a
    date or a fact, record one event as `disputed` and cite both.
-4. **Claims and elements.** Take the claims from the pleadings. Propose the elements and tell the
+4. **Claims and elements.** Take the claims from the pleadings. If they are not in the folder, list the
+   statement of claim as `missing`, propose claims from the letters and contract, and say that you did. Propose the elements and tell the
    user that you did; the lawyer decides what must be proven.
 5. **Evidence.** For every element, look for support and then look again for what contradicts it.
 6. **Procedure and deadlines.** Copy from orders and protocols. Do not derive a date.

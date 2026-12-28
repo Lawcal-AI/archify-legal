@@ -116,6 +116,8 @@ async function build(options) {
     const results = await pool(pages, Math.min(4, os.cpus().length), (page) => renderPage(page, work, options.flags.has('browser-check')));
     const failed = results.filter((result) => result.error);
     if (failed.length) throw new CaseFileError(failed.map(({ page, error }) => `The "${page.name}" map could not be drawn:\n  ${error}`));
+    // Everything that can fail has run before the folder is touched.
+    const hub = renderHub(file, t, pages);
     fs.mkdirSync(path.join(target, 'images'), { recursive: true });
     fs.mkdirSync(path.join(target, 'data'), { recursive: true });
     const previous = fs.existsSync(path.join(target, MARKER)) ? JSON.parse(fs.readFileSync(path.join(target, MARKER), 'utf8')).pages ?? [] : [];
@@ -129,15 +131,15 @@ async function build(options) {
     }
     if (file.deadlines.some((deadline) => deadline.status === 'open')) fs.writeFileSync(path.join(target, 'deadlines.ics'), renderCalendar(file, t));
     else fs.rmSync(path.join(target, 'deadlines.ics'), { force: true });
-    fs.writeFileSync(path.join(target, 'index.html'), renderHub(file, t, pages));
+    fs.writeFileSync(path.join(target, 'index.html'), hub);
     fs.writeFileSync(path.join(target, MARKER), `${JSON.stringify({ ...report(file), pages: pages.map((page) => page.name) }, null, 2)}\n`);
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
-  if (options.flags.has('json')) console.log(JSON.stringify({ ok: true, output: path.join(target, 'index.html'), pages: pages.map((page) => `${page.name}.html`), findings: file.findings }, null, 2));
+  if (options.flags.has('json')) console.log(JSON.stringify({ ok: true, browserChecked: options.flags.has('browser-check'), output: path.join(target, 'index.html'), pages: pages.map((page) => `${page.name}.html`), findings: file.findings }, null, 2));
   else {
     printFindings(file, t);
-    console.log(`\n${path.join(target, 'index.html')}\n${pages.length} maps: ${pages.map((page) => page.name).join(', ')}`);
+    console.log(`\n${path.join(target, 'index.html')}\n${pages.length} maps: ${pages.map((page) => page.name).join(', ')}${options.flags.has('browser-check') ? '\nEvery map passed the check in a real browser.' : ''}`);
   }
   return file;
 }

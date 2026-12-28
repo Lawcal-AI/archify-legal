@@ -81,7 +81,7 @@
       "elements": [
         { "id": "agreed-date", "title": "המסירה חרגה מהמועד המוסכם", "burden": "retailer", "evidence": [{ "doc": "agreement", "at": "סעיף 6.1" }, { "doc": "change", "at": "סעיף 3", "effect": "contradicts", "note": "הזמנת השינויים דוחה את המועד ב־90 יום." }] },
         { "id": "notice", "title": "ניתנה הודעה על האיחור בזמן", "burden": "retailer", "evidence": [], "note": "ההסכם דורש הודעה בכתב. לא נמצאה הודעה כזו." },
-        { "id": "lost-sales", "title": "נגרם אובדן מכירות", "burden": "retailer", "evidence": [{ "doc": "sales" }], "note": "הרשת לא גילתה את נתוני המכירות." }
+        { "id": "lost-sales", "title": "נגרם אובדן מכירות", "burden": "retailer", "evidence": [{ "doc": "defence", "at": "סעיף 19", "effect": "asserts" }, { "doc": "sales" }], "note": "הרשת לא גילתה את נתוני המכירות." }
       ]
     }
   ],

@@ -25,7 +25,13 @@ dispute page on its proof.
 | Admitted | `admitted` cites a document in hand where the other side accepts the element |
 | Supported | A document in hand supports it and none contradicts it |
 | Contested | Documents in hand point both ways |
+| Asserted only | The only backing is a party's own statement, marked `"effect": "asserts"` |
 | Gap | No document in hand supports it |
+
+`effect` on each piece of evidence is `supports` (the default), `contradicts` or `asserts`. Use
+`asserts` for a pleading or a letter in which a party states its own position, on either side. A
+party's admission against its own interest goes in `admitted`; do not repeat it under `evidence`,
+because it is drawn there already.
 
 A document that is `requested` or `missing` never counts. When a claim is brought by a party on
 the side `theirs`, a gap is reported as an opening for the client, not as something to fix.
@@ -38,6 +44,15 @@ the side `theirs`, a gap is reported as an opening for the client, not as someth
 - Use two to five `track` names for the chronology, such as Contract, Delivery, Payment, Proceedings.
 - Split a claim into what must actually be proven. If two parties could disagree about half of an
   element, it is two elements.
+- Model the other side's defence as a claim with `"kind": "defence"`, brought by them. It then reads
+  as a defence and not as a counterclaim.
+- Leave `burden` out unless the user or a document says who must prove the element.
+- An event needs a full date. Put an undated fact in the `note` of the element it matters to.
+- A sum that no document splits between claims goes in `meta.subtitle`, not in a claim's `amount`.
+- If a document in hand is incomplete or looks altered, say so in its `note` and list the missing
+  part as its own document with `status: missing`.
+- Add `tasks` only from the user's plan. Suggest further steps in your reply.
+- A party with no `relations` is left off the map of who is who.
 - Write `at` the way a reader would look it up: `עמ׳ 14`, `סעיף 6.1`, `para. 12`, `00:14:20`.
 - `procedure` follows list order. Use `after` where a step branches or waits for another one.
 - Keep one language per file. Names and quotations stay in their original language.
@@ -49,9 +64,9 @@ date, a loop in the steps or tasks.
 
 Open points are listed on the page, most serious first:
 
-- **High**: an element with no evidence, a claim with no elements, an event with no source,
+- **High**: an element with no evidence, one that only its own side asserts, one that documents only contradict, a claim with no elements, an event with no source,
   reliance on a document not in hand, a deadline that has passed or that nobody checked.
-- **Opening**: an element of the other side's claim that nothing in hand supports.
+- **Opening**: an element of the other side's claim that nothing in hand supports beyond their own word.
 - **Medium**: documents that point both ways, a missing document, a citation with no page, a claim or deadline with no
   legal basis, an allegation with no author, a late task.
 - **Low**: a document still on request, a document nobody cites, a document with no date, a task with no owner.

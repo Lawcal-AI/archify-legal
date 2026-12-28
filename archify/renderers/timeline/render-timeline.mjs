@@ -426,6 +426,7 @@ export function compileTimeline(tl, {
   // The visible break label is approximate (it carries ≈), so it rounds to the
   // two most significant adjacent units: "15 h", never "15 h 3 s".
   function approximateDuration(ms) {
+    if (dayFirst) return ms < 2 * DAY ? 'יום' : `${Math.round(ms / DAY)} ימים`;
     const units = [['d', DAY], ['h', HOUR], ['min', MINUTE], ['s', 1000]];
     const index = units.findIndex(([, size]) => ms >= size);
     if (index === -1) return '0 s';

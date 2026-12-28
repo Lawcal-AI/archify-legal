@@ -110,6 +110,7 @@
           "title": { "$ref": "#/$defs/text" },
           "by": { "$ref": "#/$defs/id" },
           "against": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["claim", "defence"], "description": "defence: what one party must prove to answer the other. Defaults to claim." },
           "basis": { "$ref": "#/$defs/prose", "description": "Statute, contract clause or doctrine, as supplied and checked by the lawyer." },
           "amount": { "type": "number", "minimum": 0 },
           "elements": {
@@ -121,7 +122,7 @@
               "properties": {
                 "id": { "$ref": "#/$defs/id" },
                 "title": { "$ref": "#/$defs/text" },
-                "burden": { "$ref": "#/$defs/id" },
+                "burden": { "$ref": "#/$defs/id", "description": "The party who must prove it, when the user or a document says so." },
                 "admitted": { "$ref": "#/$defs/citation", "description": "Where the other side admits it." },
                 "evidence": {
                   "type": "array",
@@ -132,7 +133,7 @@
                     "properties": {
                       "doc": { "$ref": "#/$defs/id" },
                       "at": { "$ref": "#/$defs/pinpoint" },
-                      "effect": { "enum": ["supports", "contradicts"] },
+                      "effect": { "enum": ["supports", "contradicts", "asserts"], "description": "asserts: a party's own statement of its position. It is shown but never counts as proof." },
                       "note": { "$ref": "#/$defs/prose" }
                     }
                   }
@@ -156,6 +157,7 @@
           "actor": { "enum": ["ours", "theirs", "court", "joint"] },
           "status": { "enum": ["done", "current", "upcoming", "optional"] },
           "date": { "$ref": "#/$defs/date" },
+          "sources": { "$ref": "#/$defs/citations" },
           "after": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Steps this one follows. Defaults to the step before it in the list." },
           "note": { "$ref": "#/$defs/prose" }
         }
@@ -174,6 +176,7 @@
           "status": { "enum": ["open", "done"] },
           "owner": { "$ref": "#/$defs/text" },
           "basis": { "$ref": "#/$defs/prose", "description": "The order, rule or clause that sets the date." },
+          "sources": { "$ref": "#/$defs/citations" },
           "confirmed_by": { "$ref": "#/$defs/text", "description": "The lawyer who checked the date. Leave it out until someone has." }
         }
       }

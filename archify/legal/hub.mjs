@@ -3,10 +3,10 @@
 import fs from 'node:fs';
 import { esc } from '../renderers/shared/utils.mjs';
 import { resolveDirection } from '../renderers/shared/direction.mjs';
-import { cite, claimPage } from './diagrams.mjs';
-import { toDay } from './model.mjs';
+import { cite, claimPage, standing } from './diagrams.mjs';
+import { toDay, unproven } from './model.mjs';
 
-const PROOF_TONE = { admitted: 'known', supported: 'good', contested: 'open', gap: 'bad' };
+const PROOF_TONE = { admitted: 'known', supported: 'good', contested: 'open', asserted: '', gap: 'bad' };
 const EVENT_TONE = { agreed: 'good', alleged: 'open', disputed: 'bad', determined: 'known' };
 const DOC_TONE = { held: '', requested: 'open', missing: 'bad' };
 const TASK_TONE = { done: 'good', active: 'open', upcoming: '', blocked: 'bad' };
@@ -40,8 +40,8 @@ function summary(file, t) {
   const next = file.deadlines.find((deadline) => deadline.status === 'open');
   const days = next && toDay(next.date) - toDay(file.meta.as_of);
   const figures = [];
-  if (elements.length) figures.push(figure(count('supported') + count('admitted'), t('sumProven'), t('outOf', { count: elements.length })), figure(count('gap'), t('sumGaps'), undefined, count('gap') > 0));
-  if (openings.length) figures.push(figure(openings.filter((element) => element.status === 'gap').length, t('sumOpenings')));
+  if (elements.length) figures.push(figure(count('supported') + count('admitted'), t('sumProven'), t('outOf', { count: elements.length })), figure(elements.filter(unproven).length, t('sumGaps'), undefined, elements.some(unproven)));
+  if (openings.length) figures.push(figure(openings.filter(unproven).length, t('sumOpenings')));
   if (file.tasks.length) figures.push(figure(file.tasks.filter((task) => task.status === 'done').length, t('sumTasks'), t('outOf', { count: file.tasks.length })));
   if (file.documents.length) figures.push(figure(file.documents.filter((doc) => doc.status === 'held').length, t('sumDocs'), t('outOf', { count: file.documents.length })));
   if (next) figures.push(figure(days < 0 ? t('overdue', { count: -days }) : days === 0 ? t('today') : days === 1 ? t('oneDayLeft') : t('daysLeft', { count: days }), t('sumNext'), undefined, days <= 0));
@@ -54,23 +54,22 @@ function matrix(file, t, pages) {
   const uses = (element) => [...(element.admitted ? [{ ...element.admitted, admitted: true }] : []), ...element.evidence];
   const used = new Set(claims.flatMap((claim) => claim.elements.flatMap((element) => uses(element).map((use) => use.doc))));
   const documents = file.documents.filter((doc) => used.has(doc.id));
-  const name = (id) => file.byId.parties.get(id).name;
   const head = documents.map((doc) => `<th scope="col">${doc.exhibit && doc.exhibit !== doc.title ? `<b>${esc(doc.exhibit)}</b>` : ''}${esc(doc.title)}</th>`).join('');
   const cell = (element, doc) => {
     const found = uses(element).filter((use) => use.doc === doc.id);
     if (!found.length) return '<td class="cell"></td>';
     return `<td class="cell">${found.map((use) => {
       if (doc.status !== 'held') return `<span class="hole">${esc(t(`docStatus.${doc.status}`))}</span>`;
-      const word = use.admitted ? t('admittedAt') : use.effect === 'contradicts' ? t('contradicts') : t('supports');
-      return `<span class="${use.admitted ? 'known' : use.effect === 'contradicts' ? 'open' : 'good'}" title="${esc([word, use.note].filter(Boolean).join(': '))}" aria-label="${esc([word, use.at].filter(Boolean).join(', '))}">${esc(use.at ?? word)}</span>`;
+      const word = use.admitted ? t('admittedAt') : t(use.effect ?? 'supports');
+      return `<span class="${use.admitted ? 'known' : { contradicts: 'open', asserts: 'said' }[use.effect] ?? 'good'}" title="${esc([word, use.note].filter(Boolean).join(': '))}" aria-label="${esc([word, use.at].filter(Boolean).join(', '))}">${esc(use.at ?? word)}</span>`;
     }).join('')}</td>`;
   };
   const rows = claims.map((claim) => {
     const title = pages.some((page) => page.name === claimPage(claim)) ? `<a href="${claimPage(claim)}.html">${esc(claim.title)}</a>` : esc(claim.title);
-    const detail = [t('against', { by: name(claim.by), against: name(claim.against) }), claim.amount && t.money(claim.amount, file.meta.currency), claim.basis].filter(Boolean).join(' · ');
+    const detail = [standing(file, claim, t), claim.amount && t.money(claim.amount, file.meta.currency), claim.basis].filter(Boolean).join(' · ');
     return `<tr class="claim"><th scope="rowgroup" colspan="${documents.length + 2}">${title}<span class="sub">${esc(detail)}</span></th></tr>${claim.elements.map((element) => `<tr><th scope="row">${esc(element.title)}${element.note ? `<span class="sub">${esc(element.note)}</span>` : ''}</th><td>${tag(t(`proofStatus.${element.status}`), PROOF_TONE[element.status])}</td>${documents.map((doc) => cell(element, doc)).join('')}</tr>`).join('')}`;
   }).join('');
-  const key = [['good', 'supports'], ['known', 'admittedAt'], ['open', 'contradicts']].map(([tone, word]) => `<span><i class="${tone}"></i>${esc(t(word))}</span>`).join('')
+  const key = [['good', 'supports'], ['known', 'admittedAt'], ['open', 'contradicts'], ['said', 'asserts']].map(([tone, word]) => `<span><i class="${tone}"></i>${esc(t(word))}</span>`).join('')
     + `<span><i class="hole"></i>${esc(`${t('docStatus.requested')} / ${t('docStatus.missing')}`)}</span>`;
   return section('proof', t('proof'), t('proofLead'), `<div class="panel scroll" tabindex="0" role="region" aria-label="${esc(t('matrix'))}"><table class="matrix"><thead><tr><th scope="col">${esc(t('element'))}</th><th scope="col">${esc(t('status'))}</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><div class="key">${key}</div>`);
 }
@@ -91,7 +90,7 @@ function deadlines(file, t) {
   const items = [...file.deadlines].sort((a, b) => (a.status === 'done') - (b.status === 'done') || a.date.localeCompare(b.date)).map((deadline) => {
     const [label, tone] = remaining(deadline, file, t);
     const checked = deadline.confirmed_by ? t('confirmed', { name: deadline.confirmed_by }) : t('unconfirmed');
-    return `<li${deadline.status === 'done' ? ' class="past"' : ''}><h3>${esc(deadline.title)}</h3>${tag(label, tone)}<span class="sub">${esc([t.date(deadline.date), deadline.owner, deadline.basis].filter(Boolean).join(' · '))}<br><span${deadline.confirmed_by || deadline.status === 'done' ? '' : ' class="late"'}>${esc(checked)}</span></span></li>`;
+    return `<li${deadline.status === 'done' ? ' class="past"' : ''}><h3>${esc(deadline.title)}</h3>${tag(label, tone)}<span class="sub">${esc([t.date(deadline.date), deadline.owner, deadline.basis, ...(deadline.sources ?? []).map((source) => cite(file, source))].filter(Boolean).join(' · '))}<br><span${deadline.confirmed_by || deadline.status === 'done' ? '' : ' class="late"'}>${esc(checked)}</span></span></li>`;
   }).join('');
   const calendar = file.deadlines.some((deadline) => deadline.status === 'open') ? `<a class="file" href="deadlines.ics" download>${esc(t('addCalendar'))}</a>` : '';
   return section('deadlines', t('deadlines'), t('asOf', { date: t.date(file.meta.as_of) }), `<div class="panel"><ul class="list">${items}</ul></div>${calendar}`);
@@ -126,7 +125,7 @@ function citationCounts(file) {
   const counts = new Map();
   const add = (source) => source && counts.set(source.doc, (counts.get(source.doc) ?? 0) + 1);
   file.events.forEach((event) => event.sources?.forEach(add));
-  file.relations.forEach((relation) => relation.sources?.forEach(add));
+  [...file.relations, ...file.procedure, ...file.deadlines].forEach((item) => item.sources?.forEach(add));
   file.claims.forEach((claim) => claim.elements.forEach((element) => { add(element.admitted); element.evidence.forEach(add); }));
   return counts;
 }

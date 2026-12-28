@@ -71,7 +71,6 @@
       "title": "הפרת חוזה",
       "by": "client",
       "against": "opponent",
-      "basis": "סעיף או חוק, לאחר בדיקת עורך דין",
       "elements": [
         {
           "id": "formed",
