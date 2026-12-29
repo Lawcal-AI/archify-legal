@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "archify-legal",
   "owner": {
-    "name": "chen-friedman",
-    "url": "https://github.com/chen-friedman"
+    "name": "Lawcal AI",
+    "url": "https://github.com/Lawcal-AI"
   },
   "metadata": {
     "description": "Turn legal cases and projects into interactive maps with a computed proof matrix. English and Hebrew, with full right-to-left support."
@@ -13,8 +13,8 @@
       "name": "archify-legal",
       "description": "Turn legal cases and projects into interactive maps with a computed proof matrix. English and Hebrew, with full right-to-left support.",
       "source": "./",
-      "homepage": "https://github.com/chen-friedman/archify-legal",
-      "repository": "https://github.com/chen-friedman/archify-legal",
+      "homepage": "https://github.com/Lawcal-AI/archify-legal",
+      "repository": "https://github.com/Lawcal-AI/archify-legal",
       "license": "Apache-2.0",
       "category": "productivity",
       "keywords": [

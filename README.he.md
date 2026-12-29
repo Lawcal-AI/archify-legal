@@ -57,7 +57,7 @@
 </div>
 
 ```bash
-npx skills add chen-friedman/archify-legal
+npx skills add Lawcal-AI/archify-legal
 ```
 
 <div dir="rtl">
@@ -67,7 +67,7 @@ npx skills add chen-friedman/archify-legal
 </div>
 
 ```text
-/plugin marketplace add chen-friedman/archify-legal
+/plugin marketplace add Lawcal-AI/archify-legal
 /plugin install archify-legal@archify-legal
 ```
 
@@ -82,7 +82,7 @@ npx skills add chen-friedman/archify-legal
 </div>
 
 ```bash
-git clone --depth 1 https://github.com/chen-friedman/archify-legal
+git clone --depth 1 https://github.com/Lawcal-AI/archify-legal
 cd archify-legal
 node archify/bin/legal.mjs build archify/legal/examples/software-dispute.he.case.json --out my-case
 ```

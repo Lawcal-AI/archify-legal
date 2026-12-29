@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "description": "Turn legal cases and projects into interactive maps with a computed proof matrix. English and Hebrew, with full right-to-left support.",
   "author": {
-    "name": "chen-friedman",
-    "url": "https://github.com/chen-friedman"
+    "name": "Lawcal AI",
+    "url": "https://github.com/Lawcal-AI"
   },
-  "homepage": "https://github.com/chen-friedman/archify-legal",
-  "repository": "https://github.com/chen-friedman/archify-legal",
+  "homepage": "https://github.com/Lawcal-AI/archify-legal",
+  "repository": "https://github.com/Lawcal-AI/archify-legal",
   "license": "Apache-2.0",
   "keywords": [
     "legal",
