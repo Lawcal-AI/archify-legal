@@ -23,7 +23,7 @@ This file is the notice of modified files that section 4(b) of the license asks 
 - `bin/archify.mjs`: the check for new Archify releases is off unless `ARCHIFY_UPDATE_CHECK_DISABLED=0` is set
 - `package.json`
 
-A left-to-right diagram stays byte for byte what Archify 3.5.0 produces. `test/golden.mjs` checks this.
+English legal maps use the Heebo typeface, which `bin/legal.mjs` asks for. Any other left-to-right diagram stays byte for byte what Archify 3.5.0 produces. `test/golden.mjs` checks this.
 
 ## Removed from the repository
 

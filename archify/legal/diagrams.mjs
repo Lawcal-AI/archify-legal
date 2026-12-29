@@ -14,6 +14,7 @@ const EVENT_KIND = { agreed: 'recovery', alleged: 'action', disputed: 'alert', d
 const ALL_TYPES = ['frontend', 'backend', 'database', 'cloud', 'security', 'messagebus', 'external'];
 
 const compact = (object) => Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined && value !== ''));
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const lines = (...parts) => parts.filter(Boolean).join('\n\n') || undefined;
 
 // Text capacity of each drawn card, in the renderers' own width units. A longer
@@ -180,7 +181,7 @@ function claimDiagram(file, claim, t) {
   return {
     schema_version: 1, diagram_type: 'architecture',
     meta: meta(file, t, claimPage(claim), claim.title, [standing(file, claim, t), claim.basis].filter(Boolean).join(' · '), {
-      ...legalWords('architecture', t('nounProof'), { database: t('stageClaim'), frontend: t('proofStatus.admitted'), backend: t('proofStatus.supported'), cloud: t('proofStatus.contested'), messagebus: t('contradicts'), external: t('proofStatus.asserted'), security: t('proofStatus.gap') }),
+      ...legalWords('architecture', t('nounProof'), { database: t('stageClaim'), frontend: t('proofStatus.admitted'), backend: t('proofStatus.supported'), cloud: t('proofStatus.contested'), messagebus: capital(t('contradicts')), external: t('proofStatus.asserted'), security: t('proofStatus.gap') }),
       views: views.length > 1 ? views.slice(0, 5) : undefined,
     }),
     components, connections,

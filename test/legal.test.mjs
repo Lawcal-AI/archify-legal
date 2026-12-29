@@ -167,11 +167,24 @@ for (const name of names) {
     for (const [, target] of hub.matchAll(/(?:href|src)="([^"#:]+)"/g)) assert.ok(fs.existsSync(path.join(out, target)), target);
     for (const page of result.pages) assert.match(fs.readFileSync(path.join(out, page), 'utf8'), /index\.html/);
     const hebrew = read(name).meta.locale === 'he';
-    assert.match(hub, hebrew ? /<html lang="he" dir="rtl"/ : /<html lang="en" dir="ltr"/);
+    assert.match(hub, hebrew ? /<html lang="he" dir="rtl"/ : /<html lang="en(?:-[A-Z]{2})?" dir="ltr"/);
     // A second build may replace the first.
     assert.equal(build().status, 0);
   });
 }
+
+test('an English legal map is set in the typeface of the case page, inside the page and in its images', (context) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-legal-test-'));
+  context.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const out = path.join(folder, 'case');
+  assert.equal(spawnSync(process.execPath, [cli, 'build', path.join(examples, 'data-breach.en.case.json'), '--out', out], { encoding: 'utf8' }).status, 0);
+  assert.match(fs.readFileSync(path.join(out, 'plan.html'), 'utf8'), /'Heebo', 'JetBrains Mono'/);
+  assert.match(fs.readFileSync(path.join(out, 'images/plan-light.svg'), 'utf8'), /svg \{ font-family: 'Heebo'/);
+  const plain = path.join(folder, 'plain.html');
+  const cliPath = path.join(root, 'archify/bin/archify.mjs');
+  assert.equal(spawnSync(process.execPath, [cliPath, 'render', 'workflow', path.join(out, 'data/plan.json'), plain], { encoding: 'utf8' }).status, 0);
+  assert.doesNotMatch(fs.readFileSync(plain, 'utf8'), /Heebo/);
+});
 
 test('build leaves a folder it did not make alone', (context) => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-legal-test-'));

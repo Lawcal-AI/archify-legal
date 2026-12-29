@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "archify-legal",
   "version": "1.0.0",
-  "description": "Turn legal cases and projects into interactive maps with a computed proof matrix. Hebrew right to left and English.",
+  "description": "Turn legal cases and projects into interactive maps with a computed proof matrix. English and Hebrew, with full right-to-left support.",
   "author": {
     "name": "chen-friedman",
     "url": "https://github.com/chen-friedman"

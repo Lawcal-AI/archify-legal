@@ -248,7 +248,7 @@ const scriptFamily = (locale) => (usesHebrew(locale) ? "'Heebo'" : "system-ui, '
 // text rule itself. Left-to-right scenes get nothing.
 export function standaloneSceneCss(svg) {
   const root = /<svg\b[^>]*>/.exec(svg)?.[0] ?? '';
-  if (!/\bdata-scene-direction="rtl"/.test(root)) return null;
+  if (!/\bdata-scene-direction="rtl"/.test(root)) return readingFont() ? { fontCss: hebrewFontCss(), rootRule: `svg { font-family: ${READING_STACK}; }`, textRule: 'svg text { letter-spacing: 0; }' } : null;
   const locale = /\blang="([^"]+)"/.exec(root)?.[1];
   return {
     fontCss: usesHebrew(locale) ? hebrewFontCss() : '',
@@ -289,6 +289,19 @@ export function rtlTemplate(template, locale) {
     .replace(/<\/body>(?![\s\S]*<\/body>)/, () => `${START_SCROLL}\n</body>`);
   const css = usesHebrew(locale) ? `${fonts}\n${hebrewFontCss()}  ` : fonts;
   return `${head}${css}${patched}`;
+}
+
+// Legal maps in a left-to-right language use the same typeface as the case page
+// instead of the code font. The legal builder asks for it; a diagram drawn with
+// the ordinary commands never does.
+const READING_STACK = "'Heebo', 'JetBrains Mono', ui-monospace, monospace";
+const readingFont = () => process.env.ARCHIFY_LEGAL_FONT === '1';
+export function readingTemplate(template) {
+  if (!readingFont()) return template;
+  const [head, fonts, rest] = splitFontBlock(template);
+  const page = rest.replace(MONO_STACK, (name) => `'Heebo', ${name}`)
+    .replace('</head>', () => `<style id="archify-reading">html body { font-family: 'Heebo', system-ui, 'Segoe UI', sans-serif; }</style>\n</head>`);
+  return `${head}${fonts}\n${hebrewFontCss()}  ${page}`;
 }
 
 function splitFontBlock(template) {

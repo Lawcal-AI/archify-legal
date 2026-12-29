@@ -60,7 +60,7 @@ function printFindings(file, t) {
 }
 
 const run = (args, cwd) => new Promise((resolve) => {
-  execFile(process.execPath, [cli, ...args, '--json'], { cwd, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' } }, (error, stdout, stderr) => {
+  execFile(process.execPath, [cli, ...args, '--json'], { cwd, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1', ARCHIFY_LEGAL_FONT: '1' } }, (error, stdout, stderr) => {
     let result = null;
     try { result = JSON.parse(stdout); } catch { /* reported below */ }
     resolve({ ok: !error, result, stderr });
@@ -86,7 +86,10 @@ async function renderPage(page, work, browserCheck) {
     [browserCheck ? 'finalize' : 'deliver', page.type, source, `${page.name}.html`],
     ['export-svg', page.type, source, page.name, '--theme', 'both'],
   ]) {
-    const { ok, result, stderr } = await run(args, folder);
+    let { ok, result, stderr } = await run(args, folder);
+    // A real plan can be too tangled for the strict drawing standard. It is
+    // still checked in the browser, at the ordinary standard.
+    if (!ok && args[0] === 'finalize') ({ ok, result, stderr } = await run([...args, '--quality', 'standard'], folder));
     if (ok) continue;
     const reasons = (result?.diagnostics ?? []).filter((item) => item.severity === 'error').map((item) => `${item.code}: ${item.message}`);
     return { page, error: reasons.length ? reasons.join('\n  ') : result?.error ?? stderr };

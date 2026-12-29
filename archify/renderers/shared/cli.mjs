@@ -21,7 +21,7 @@ import {
 import { registerLocale, localeDiagnostics } from './i18n.mjs';
 import { prepareDiagramBrandMarks } from './brand-marks.mjs';
 import { NATIVE_DIAGRAM_TYPES } from './diagram-types.mjs';
-import { markDocumentDirection, mirrorScene, resolveDirection, rtlTemplate } from './direction.mjs';
+import { markDocumentDirection, mirrorScene, readingTemplate, resolveDirection, rtlTemplate } from './direction.mjs';
 import {
   collectExplanations,
   collectPayloads,
@@ -278,7 +278,7 @@ export function renderDiagramHtml({ template, diagramType, meta, svg, cards, sou
 // quality gate before this point stays direction-free.
 function renderDirectedHtml(content) {
   const direction = resolveDirection(content.meta);
-  if (direction !== 'rtl') return renderDiagramHtml(content);
+  if (direction !== 'rtl') return renderDiagramHtml({ ...content, template: readingTemplate(content.template) });
   return markDocumentDirection(renderDiagramHtml({
     ...content,
     template: rtlTemplate(content.template, content.meta.locale),

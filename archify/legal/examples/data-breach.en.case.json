@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "kind": "project",
+  "meta": {
+    "title": "Responding to a data breach",
+    "subtitle": "A supplier's stolen password exposed customer records. One plan covers the regulator, the customers and the supplier.",
+    "number": "Matter 000",
+    "stage": "First 72 hours",
+    "locale": "en-GB",
+    "currency": "EUR",
+    "as_of": "2026-03-04",
+    "client": "shop",
+    "fictional": true,
+    "confidential": true
+  },
+  "parties": [
+    { "id": "shop", "name": "Example Outfitters Ltd", "role": "Client, data controller", "side": "ours", "kind": "company" },
+    { "id": "processor", "name": "Sample Mailing Services", "role": "Supplier, data processor", "side": "theirs", "kind": "company" },
+    { "id": "regulator", "name": "Data protection authority", "role": "Regulator", "side": "neutral", "kind": "public" },
+    { "id": "forensics", "name": "Incident response firm", "role": "Retained through counsel", "side": "ours", "kind": "expert" },
+    { "id": "insurer", "name": "Placeholder Cyber Cover", "role": "Insurer", "side": "third", "kind": "insurer" }
+  ],
+  "relations": [
+    { "from": "processor", "to": "shop", "label": "Processing agreement", "kind": "contract", "sources": [{ "doc": "dpa", "at": "cl. 1" }] },
+    { "from": "shop", "to": "regulator", "label": "Must notify", "kind": "other", "sources": [{ "doc": "memo", "at": "p. 2" }] },
+    { "from": "insurer", "to": "shop", "label": "Cyber policy", "kind": "money", "sources": [{ "doc": "policy", "at": "s. 3" }] },
+    { "from": "forensics", "to": "processor", "label": "Examines systems", "kind": "other", "sources": [{ "doc": "interim", "at": "p. 1" }] }
+  ],
+  "documents": [
+    { "id": "dpa", "title": "Data processing agreement", "date": "2024-06-03", "from": "processor", "type": "contract" },
+    { "id": "policy", "title": "Cyber insurance policy", "date": "2025-09-01", "from": "insurer", "type": "contract" },
+    { "id": "alert", "title": "Supplier's incident email", "date": "2026-03-02", "from": "processor", "type": "email" },
+    { "id": "interim", "title": "Interim forensic note", "date": "2026-03-03", "from": "forensics", "type": "expert" },
+    { "id": "memo", "title": "Notification memo", "date": "2026-03-03", "from": "shop", "type": "report" },
+    { "id": "logs", "title": "Supplier's sign-in logs", "from": "processor", "type": "record", "status": "requested", "note": "Needed to say how many people are affected." },
+    { "id": "audit", "title": "Last security audit", "from": "processor", "type": "report", "status": "missing", "note": "The agreement requires one each year." }
+  ],
+  "events": [
+    { "id": "access", "date": "2026-02-26", "title": "A stolen password was used to sign in", "short": "Unauthorised sign-in", "track": "Incident", "status": "alleged", "by": "forensics", "sources": [{ "doc": "interim", "at": "p. 1" }] },
+    { "id": "export", "date": "2026-02-28", "title": "A customer list was exported", "short": "List exported", "track": "Incident", "status": "alleged", "by": "forensics", "sources": [{ "doc": "interim", "at": "p. 2" }] },
+    { "id": "told", "date": "2026-03-02", "title": "The supplier told the client", "short": "Client informed", "track": "Response", "status": "agreed", "sources": [{ "doc": "alert", "at": "p. 1" }] },
+    { "id": "contained", "date": "2026-03-03", "title": "Access was closed and passwords reset", "short": "Access closed", "track": "Response", "status": "agreed", "sources": [{ "doc": "interim", "at": "p. 3" }, { "doc": "alert", "at": "p. 2" }] }
+  ],
+  "deadlines": [
+    { "id": "d-regulator", "title": "Notify the regulator", "date": "2026-03-05", "status": "open", "owner": "Privacy counsel", "basis": "GDPR, Article 33(1)", "sources": [{ "doc": "memo", "at": "p. 2" }], "confirmed_by": "Privacy counsel" },
+    { "id": "d-insurer", "title": "Notify the insurer", "date": "2026-03-09", "status": "open", "owner": "General counsel", "basis": "Cyber policy, s. 8", "sources": [{ "doc": "policy", "at": "s. 8" }], "confirmed_by": "General counsel" },
+    { "id": "d-claim", "title": "Notice of claim to supplier", "date": "2026-04-01", "status": "open", "owner": "Disputes team", "basis": "Processing agreement, cl. 14", "sources": [{ "doc": "dpa", "at": "cl. 14" }] }
+  ],
+  "tasks": [
+    { "id": "close", "title": "Close the access", "stream": "Incident", "status": "done", "owner": "IT lead", "start": "2026-03-02", "end": "2026-03-03" },
+    { "id": "preserve", "title": "Preserve evidence", "stream": "Incident", "status": "done", "owner": "Incident firm", "start": "2026-03-02", "end": "2026-03-03", "after": ["close"] },
+    { "id": "count", "title": "Count affected people", "stream": "Incident", "status": "blocked", "owner": "Incident firm", "start": "2026-03-03", "end": "2026-03-06", "after": ["preserve"], "note": "Waiting for the supplier's sign-in logs." },
+    { "id": "assess", "title": "Assess the risk", "stream": "Regulator", "status": "done", "owner": "Privacy counsel", "start": "2026-03-03", "end": "2026-03-03", "after": ["preserve"] },
+    { "id": "notify", "title": "File first notice", "stream": "Regulator", "status": "active", "owner": "Privacy counsel", "start": "2026-03-04", "end": "2026-03-05", "after": ["assess"], "note": "Numbers can follow in a later notice." },
+    { "id": "followup", "title": "File full report", "stream": "Regulator", "status": "upcoming", "owner": "Privacy counsel", "start": "2026-03-06", "end": "2026-03-20", "after": ["notify", "count"] },
+    { "id": "letters", "title": "Draft customer letters", "stream": "Customers", "status": "active", "owner": "Communications", "start": "2026-03-04", "end": "2026-03-06", "after": ["assess"] },
+    { "id": "send", "title": "Send letters", "stream": "Customers", "status": "upcoming", "owner": "Communications", "start": "2026-03-09", "end": "2026-03-10", "after": ["letters", "count"] },
+    { "id": "review", "title": "Review the agreement", "stream": "Supplier", "status": "active", "owner": "Disputes team", "start": "2026-03-04", "end": "2026-03-13" },
+    { "id": "claim", "title": "Send notice of claim", "stream": "Supplier", "status": "upcoming", "owner": "Disputes team", "start": "2026-03-16", "end": "2026-04-01", "after": ["review", "followup"] }
+  ]
+}

@@ -3,7 +3,8 @@ name: archify-legal
 description: >-
   Turn a legal case, court file or legal project into linked interactive maps: who is who, a
   sourced chronology, claims broken into elements with the evidence for and against each, a proof
-  matrix with gaps, the procedure, deadlines and a work plan. Hebrew right to left and English.
+  matrix with gaps, the procedure, deadlines and a work plan. English and Hebrew, with full
+  right-to-left support.
   Use when someone asks to map, visualize or summarize a case visually, build a chronology or
   litigation timeline, check what is proven or missing, prepare for a hearing or mediation, plan a
   transaction or due diligence, or draw any diagram in Hebrew. Also: "תמפה את התיק", "ציר זמן
