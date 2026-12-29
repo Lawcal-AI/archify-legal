@@ -64,6 +64,9 @@ function updateEnv(testFixture, extra = {}) {
   for (const key of ['ARCHIFY_UPDATE_CHECK_DISABLED', 'ARCHIFY_UPDATE_NOTICE_DISABLED', 'ARCHIFY_DELIVERY_UPDATE_NOTICE']) {
     if (!Object.hasOwn(extra, key)) delete env[key];
   }
+  // This fork leaves the check off by default, so the test turns it on.
+  env.ARCHIFY_UPDATE_CHECK_DISABLED ??= '0';
+  env.ARCHIFY_UPDATE_NOTICE_DISABLED ??= '0';
   return env;
 }
 

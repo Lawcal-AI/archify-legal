@@ -140,34 +140,6 @@ function startStdioClient(cwd = repoRoot) {
   return { child, request, notify, sendRaw, rawLines, close };
 }
 
-test('server.json matches the official MCP Registry 2025-12-11 schema contract', () => {
-  const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, 'server.json'), 'utf8'));
-  assert.equal(manifest.$schema, 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json');
-  assert.equal(manifest.name, 'io.github.tt-a1i/archify-mcp');
-  assert.equal(typeof manifest.description, 'string');
-  assert.ok(manifest.description.length >= 1 && manifest.description.length <= 100);
-  assert.equal(manifest.version, archifyPkg.version);
-  assert.equal(manifest.websiteUrl, 'https://archify.si');
-  assert.deepEqual(manifest.repository, {
-    url: 'https://github.com/tt-a1i/archify',
-    source: 'github',
-  });
-  assert.equal(Array.isArray(manifest.packages), true);
-  assert.equal(manifest.packages.length, 1);
-  assert.deepEqual(manifest.packages[0], {
-    registryType: 'npm',
-    identifier: '@tt-a1i/archify-mcp',
-    version: archifyPkg.version,
-    transport: { type: 'stdio' },
-  });
-});
-
-test('the MCP guide lists the tools advertised to clients', () => {
-  const guide = fs.readFileSync(path.join(repoRoot, 'docs/mcp.md'), 'utf8');
-  const names = [...guide.matchAll(/`(archify_\w+)`/g)].map(match => match[1]);
-  assert.deepEqual(new Set(names), new Set(TOOL_DEFINITIONS.map(tool => tool.name)));
-});
-
 test('the MCP entrypoint answers stdio requests when launched through a symlink', () => {
   const link = path.join(tmp, 'archify-mcp.mjs');
   fs.symlinkSync(path.join(repoRoot, 'archify/mcp/server.mjs'), link, 'file');

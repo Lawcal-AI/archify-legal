@@ -50,7 +50,7 @@ test('only the core smoke selection prints local scope guidance without changing
 });
 
 test('focused runner selects exact files from an unrelated cwd and cleans isolated cache', (t) => {
-  const files = ['test/repository-test-runner.test.mjs', 'test/browser-gate.test.mjs'].map(file => path.normalize(file));
+  const files = ['test/repository-test-runner.test.mjs', 'test/cli.test.mjs'].map(file => path.normalize(file));
   const result = interceptedRun(t, ['--require-files', files[0], path.join(repoRoot, files[1]), files[0],
     ...(supportsConcurrency ? ['--concurrency=3'] : [])]);
   assert.equal(result.status, 0, result.stderr);
@@ -136,9 +136,9 @@ test('runner lists inventory without launching or allocating a cache', (t) => {
     .filter(file => file.endsWith('.test.mjs')).sort().map(file => path.join('test', file));
   assert.deepEqual(result.stdout.trim().split('\n'), files);
   assert.equal(result.stderr, '');
-  const selected = interceptedRun(t, ['--list', 'test/browser-gate.test.mjs']);
+  const selected = interceptedRun(t, ['--list', 'test/cli.test.mjs']);
   assert.equal(selected.status, 0, selected.stderr);
-  assert.equal(selected.stdout.trim(), path.join('test', 'browser-gate.test.mjs'));
+  assert.equal(selected.stdout.trim(), path.join('test', 'cli.test.mjs'));
 });
 
 test('focus alias requires files and invalid options never launch a child', (t) => {
