@@ -1,10 +1,10 @@
 <div dir="rtl">
 
-# Archify Legal
+# ‏Archify Legal
 
 **הופך תיק משפטי למפות שמראות מה הוכח, מה חסר ומה המועד הבא.** לעורכי דין ולצוותים משפטיים, בעברית מלאה מימין לשמאל.
 
-[English](README.md)
+‏[English](README.md)
 
 ![תיק בדוי: עמוד התיק עם טבלת הראיות, מפת עילה ותצוגה בטלפון](docs/images/he/hero.webp)
 
@@ -143,7 +143,7 @@ node archify/bin/legal.mjs build my.case.json --out my-case
 
 ## רישיון וקרדיטים
 
-[Apache License 2.0](LICENSE), כמו Archify. תרומות מוקדמות נשארות תחת [MIT](LICENSE-MIT). רשימת השינויים נמצאת ב־[FORK.md](archify/FORK.md). ‏Archify עצמו צמח מתוך [architecture-diagram-generator](https://github.com/Cocoon-AI/architecture-diagram-generator) של Cocoon AI. הגופן הוא [Heebo](https://github.com/OdedEzer/heebo), תחת SIL Open Font License.
+‏[Apache License 2.0](LICENSE), כמו Archify. תרומות מוקדמות נשארות תחת [MIT](LICENSE-MIT). רשימת השינויים נמצאת ב־[FORK.md](archify/FORK.md). ‏Archify עצמו צמח מתוך [architecture-diagram-generator](https://github.com/Cocoon-AI/architecture-diagram-generator) של Cocoon AI. הגופן הוא [Heebo](https://github.com/OdedEzer/heebo), תחת SIL Open Font License.
 
 הפרויקט אינו קשור לפרויקט Archify ואינו פועל מטעמו.
 
