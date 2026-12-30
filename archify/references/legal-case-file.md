@@ -25,12 +25,20 @@ dispute page on its proof.
 | Admitted | `admitted` cites a document in hand where the other side accepts the element |
 | Supported | A document in hand supports it and none contradicts it |
 | Contested | Documents in hand point both ways |
+| Contradicted | Documents in hand only speak against it |
 | Asserted only | The only backing is a party's own statement, marked `"effect": "asserts"` |
-| Gap | No document in hand supports it |
+| Gap | No document in hand speaks to it |
 
 `effect` on each piece of evidence is `supports` (the default), `contradicts` or `asserts`. Use
-`asserts` for a pleading or a letter in which a party states its own position, on either side. A
-party's admission against its own interest goes in `admitted`; do not repeat it under `evidence`,
+`asserts` for a pleading or a letter in which a party states its own position, under the element that
+position would prove. The same letter under an element it denies is `contradicts`. So the other side's
+letter saying "we paid" is `asserts` under their element "the price was paid" and `contradicts` under
+your element "the price was not paid".
+
+A letter that is itself the act, such as a notice, supports that it was written. Whether it was sent or
+received is a separate element, and needs proof of delivery or a reply that refers to it.
+
+A party's admission against its own interest goes in `admitted`; do not repeat it under `evidence`,
 because it is drawn there already.
 
 A document that is `requested` or `missing` never counts. When a claim is brought by a party on
@@ -47,6 +55,13 @@ the side `theirs`, a gap is reported as an opening for the client, not as someth
 - Model the other side's defence as a claim with `"kind": "defence"`, brought by them. It then reads
   as a defence and not as a counterclaim.
 - Leave `burden` out unless the user or a document says who must prove the element.
+- A filing, or a letter whose sending nobody disputes, is an `agreed` event. What it says is not.
+- When a third party's record differs from a party's account, use `disputed`, cite both and explain in `detail`.
+- Add a `claim` relation between the parties if the map of who is who should show the lawsuit.
+- Keep document titles under about 30 characters, or the maps cut them. The table shows them in full.
+- Give a deadline its `basis` in words or its `sources`, not the same order twice.
+- Put a hearing in `procedure`. Repeat it in `deadlines` only if something must be done by that day.
+- If a date has passed and no document shows the outcome, leave the item open. The page then says so.
 - An event needs a full date. Put an undated fact in the `note` of the element it matters to.
 - A sum that no document splits between claims goes in `meta.subtitle`, not in a claim's `amount`.
 - If a document in hand is incomplete or looks altered, say so in its `note` and list the missing
@@ -64,10 +79,12 @@ date, a loop in the steps or tasks.
 
 Open points are listed on the page, most serious first:
 
-- **High**: an element with no evidence, one that only its own side asserts, one that documents only contradict, a claim with no elements, an event with no source,
+- **High**: an element with no evidence, one that only its own side asserts, one that documents only contradict (`Contradicted`), a claim with no elements, an event with no source,
   reliance on a document not in hand, a deadline that has passed or that nobody checked.
-- **Opening**: an element of the other side's claim that nothing in hand supports beyond their own word.
-- **Medium**: documents that point both ways, a missing document, a citation with no page, a claim or deadline with no
+- **Opening**: an element of the other side's claim that nothing in hand supports beyond their own word, or that
+  documents contradict.
+- **Medium**: an element of the other side's claim that documents do support, documents that point both ways, a step
+  whose date has passed, a missing document, a citation with no page, a claim or deadline with no
   legal basis, an allegation with no author, a late task.
 - **Low**: a document still on request, a document nobody cites, a document with no date, a task with no owner.
 
@@ -81,7 +98,7 @@ index.html          the case page, self-contained
 <map>.html          one interactive page per map
 images/             each map as SVG, light and dark
 data/               the diagram JSON behind each map
-deadlines.ics       open deadlines for a calendar
+deadlines.ics       open deadlines from `as_of` on, for a calendar
 case-report.json    statuses and findings
 ```
 

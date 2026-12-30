@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileDiagrams } from '../legal/diagrams.mjs';
 import { renderCalendar, renderHub } from '../legal/hub.mjs';
-import { CaseFileError, readCaseFile } from '../legal/model.mjs';
+import { CaseFileError, readCaseFile, upcoming } from '../legal/model.mjs';
 import { LEGAL_LOCALES, legalText } from '../legal/strings.mjs';
 
 const cli = fileURLToPath(new URL('./archify.mjs', import.meta.url));
@@ -132,7 +132,7 @@ async function build(options) {
       fs.copyFileSync(path.join(work, name, `${name}.json`), path.join(target, 'data', `${name}.json`));
       for (const theme of ['light', 'dark']) fs.copyFileSync(path.join(work, name, `${name}-${theme}.svg`), path.join(target, 'images', `${name}-${theme}.svg`));
     }
-    if (file.deadlines.some((deadline) => deadline.status === 'open')) fs.writeFileSync(path.join(target, 'deadlines.ics'), renderCalendar(file, t));
+    if (upcoming(file).length) fs.writeFileSync(path.join(target, 'deadlines.ics'), renderCalendar(file, t));
     else fs.rmSync(path.join(target, 'deadlines.ics'), { force: true });
     fs.writeFileSync(path.join(target, 'index.html'), hub);
     fs.writeFileSync(path.join(target, MARKER), `${JSON.stringify({ ...report(file), pages: pages.map((page) => page.name) }, null, 2)}\n`);

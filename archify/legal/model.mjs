@@ -136,9 +136,12 @@ export function elementStatus(element, documents) {
   if (supports && contradicts) return 'contested';
   if (supports) return 'supported';
   // A party saying so is a position, not proof of it.
-  return usable.some((item) => item.effect === 'asserts') ? 'asserted' : 'gap';
+  if (usable.some((item) => item.effect === 'asserts')) return 'asserted';
+  return contradicts ? 'contradicted' : 'gap';
 }
-export const unproven = (element) => element.status === 'gap' || element.status === 'asserted';
+export const unproven = (element) => ['gap', 'asserted', 'contradicted'].includes(element.status);
+// A date that has gone by belongs in the open points, not in a calendar.
+export const upcoming = (file) => file.deadlines.filter((deadline) => deadline.status === 'open' && deadline.date >= file.meta.as_of);
 
 const SEVERITY = {
   'claim-without-elements': 'high',
@@ -151,6 +154,9 @@ const SEVERITY = {
   'cited-document-not-held': 'high',
   'opponent-gap': 'opening',
   'opponent-asserted': 'opening',
+  'opponent-contradicted': 'opening',
+  'opponent-proven': 'medium',
+  'step-date-passed': 'medium',
   'element-contested': 'medium',
   'evidence-without-pinpoint': 'medium',
   'deadline-without-basis': 'medium',
@@ -182,10 +188,8 @@ function collectFindings(file, documents) {
     for (const element of claim.elements) {
       // A hole in the other side's claim is their problem and our opening.
       if (unproven(element)) {
-        const against = element.evidence.some((source) => source.effect === 'contradicts' && documents.get(source.doc).status === 'held');
-        const kind = element.status === 'asserted' ? 'asserted' : 'gap';
-        add(claim.opposing ? `opponent-${kind}` : against ? 'element-contradicted' : `element-${kind}`, element.id, element.title, { claim: claim.id });
-      }
+        add(`${claim.opposing ? 'opponent' : 'element'}-${element.status}`, element.id, element.title, { claim: claim.id });
+      } else if (claim.opposing && element.status !== 'contested') add('opponent-proven', element.id, element.title, { claim: claim.id });
       if (claim.opposing && unproven(element)) { (element.evidence ?? []).forEach((source) => cited.add(source.doc)); continue; }
       if (element.status === 'contested') add('element-contested', element.id, element.title, { claim: claim.id });
       if (element.admitted) cite(element.admitted, element.title, element.id);
@@ -198,7 +202,12 @@ function collectFindings(file, documents) {
     if (toDay(event.date) > today) add('event-after-update', event.id, event.title);
     for (const source of event.sources ?? []) cite(source, event.title, event.id);
   }
-  for (const step of file.procedure) for (const source of step.sources ?? []) cite(source, step.title, step.id);
+  for (const step of file.procedure) {
+    // The same date listed as an open deadline is reported there.
+    const listed = file.deadlines.some((deadline) => deadline.status === 'open' && deadline.date === step.date);
+    if (step.date && !listed && step.status !== 'done' && step.status !== 'optional' && toDay(step.date) < today) add('step-date-passed', step.id, step.title);
+    for (const source of step.sources ?? []) cite(source, step.title, step.id);
+  }
   for (const relation of file.relations) for (const source of relation.sources ?? []) cite(source, relation.label, relation.from);
   for (const deadline of file.deadlines) {
     if (deadline.status === 'done') continue;
@@ -218,6 +227,8 @@ function collectFindings(file, documents) {
     if (!doc.date && (doc.status ?? 'held') === 'held') add('document-undated', doc.id, doc.title);
   }
   const rank = { high: 0, opening: 1, medium: 2, low: 3 };
+  // Nothing outranks a date that has already gone by.
+  const place = (finding) => (finding.code === 'deadline-overdue' ? -1 : rank[finding.severity]);
   // One document may fail the same check in several places; say it once each.
   const seen = new Set();
   return findings
@@ -225,7 +236,7 @@ function collectFindings(file, documents) {
       const key = [finding.code, finding.subject, finding.doc].join('|');
       return !seen.has(key) && seen.add(key);
     })
-    .sort((a, b) => rank[a.severity] - rank[b.severity]);
+    .sort((a, b) => place(a) - place(b));
 }
 
 export class CaseFileError extends Error {

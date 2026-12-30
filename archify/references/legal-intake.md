@@ -7,6 +7,7 @@ Work in this order. Each pass leans on the one before it.
    with a note that it needs text recognition.
 2. **Parties.** Take names and roles from the pleadings or the contract header. Ask which party is
    the client if the file does not make it plain, because it decides what counts as a gap.
+   If nobody can answer, assume the party whose papers these are, and say so first in your reply.
 3. **Events.** One event per fact, with the page it comes from. When two documents disagree about a
    date or a fact, record one event as `disputed` and cite both.
 4. **Claims and elements.** Take the claims from the pleadings. If they are not in the folder, list the

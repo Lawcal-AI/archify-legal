@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import { esc } from '../renderers/shared/utils.mjs';
 import { resolveDirection } from '../renderers/shared/direction.mjs';
 import { cite, claimPage, standing } from './diagrams.mjs';
-import { toDay, unproven } from './model.mjs';
+import { toDay, unproven, upcoming } from './model.mjs';
 
-const PROOF_TONE = { admitted: 'known', supported: 'good', contested: 'open', asserted: '', gap: 'bad' };
+const PROOF_TONE = { admitted: 'known', supported: 'good', contested: 'open', asserted: '', contradicted: 'bad', gap: 'bad' };
 const EVENT_TONE = { agreed: 'good', alleged: 'open', disputed: 'bad', determined: 'known' };
 const DOC_TONE = { held: '', requested: 'open', missing: 'bad' };
 const TASK_TONE = { done: 'good', active: 'open', upcoming: '', blocked: 'bad' };
@@ -27,7 +27,7 @@ const section = (id, title, lead, body) => `<section id="${id}" aria-labelledby=
 function remaining(deadline, file, t) {
   if (deadline.status === 'done') return [t('done'), 'good'];
   const days = toDay(deadline.date) - toDay(file.meta.as_of);
-  if (days < 0) return [t('overdue', { count: -days }), 'bad'];
+  if (days < 0) return [days === -1 ? t('overdueOne') : t('overdue', { count: -days }), 'bad'];
   if (days === 0) return [t('today'), 'bad'];
   return [days === 1 ? t('oneDayLeft') : t('daysLeft', { count: days }), days <= 14 ? 'open' : ''];
 }
@@ -44,7 +44,7 @@ function summary(file, t) {
   if (openings.length) figures.push(figure(openings.filter(unproven).length, t('sumOpenings')));
   if (file.tasks.length) figures.push(figure(file.tasks.filter((task) => task.status === 'done').length, t('sumTasks'), t('outOf', { count: file.tasks.length })));
   if (file.documents.length) figures.push(figure(file.documents.filter((doc) => doc.status === 'held').length, t('sumDocs'), t('outOf', { count: file.documents.length })));
-  if (next) figures.push(figure(days < 0 ? t('overdue', { count: -days }) : days === 0 ? t('today') : days === 1 ? t('oneDayLeft') : t('daysLeft', { count: days }), t('sumNext'), undefined, days <= 0));
+  if (next) figures.push(figure(remaining(next, file, t)[0], t(days < 0 ? 'sumPassed' : 'sumNext'), undefined, days <= 0));
   return figures.length ? `<dl class="sum">${figures.join('')}</dl>` : '';
 }
 
@@ -90,9 +90,9 @@ function deadlines(file, t) {
   const items = [...file.deadlines].sort((a, b) => (a.status === 'done') - (b.status === 'done') || a.date.localeCompare(b.date)).map((deadline) => {
     const [label, tone] = remaining(deadline, file, t);
     const checked = deadline.confirmed_by ? t('confirmed', { name: deadline.confirmed_by }) : t('unconfirmed');
-    return `<li${deadline.status === 'done' ? ' class="past"' : ''}><h3>${esc(deadline.title)}</h3>${tag(label, tone)}<span class="sub">${esc([t.date(deadline.date), deadline.owner, deadline.basis, ...(deadline.sources ?? []).map((source) => cite(file, source))].filter(Boolean).join(' · '))}<br><span${deadline.confirmed_by || deadline.status === 'done' ? '' : ' class="late"'}>${esc(checked)}</span></span></li>`;
+    return `<li${deadline.status === 'done' ? ' class="past"' : ''}><h3>${esc(deadline.title)}</h3>${tag(label, tone)}<span class="sub">${esc([t.date(deadline.date), deadline.owner, deadline.basis, ...(deadline.sources ?? []).map((source) => cite(file, source)).filter((source) => source !== deadline.basis)].filter(Boolean).join(' · '))}<br><span${deadline.confirmed_by || deadline.status === 'done' ? '' : ' class="late"'}>${esc(checked)}</span></span></li>`;
   }).join('');
-  const calendar = file.deadlines.some((deadline) => deadline.status === 'open') ? `<a class="file" href="deadlines.ics" download>${esc(t('addCalendar'))}</a>` : '';
+  const calendar = upcoming(file).length ? `<a class="file" href="deadlines.ics" download>${esc(t('addCalendar'))}</a>` : '';
   return section('deadlines', t('deadlines'), t('asOf', { date: t.date(file.meta.as_of) }), `<div class="panel"><ul class="list">${items}</ul></div>${calendar}`);
 }
 
@@ -214,7 +214,7 @@ export function renderCalendar(file, t) {
     return [...parts, current].join('\r\n ');
   };
   const stamp = `${file.meta.as_of.replace(/-/g, '')}T000000Z`;
-  const events = file.deadlines.filter((deadline) => deadline.status === 'open').flatMap((deadline) => {
+  const events = upcoming(file).flatMap((deadline) => {
     const next = new Date((toDay(deadline.date) + 1) * 86_400_000).toISOString().slice(0, 10).replace(/-/g, '');
     const checked = deadline.confirmed_by ? t('confirmed', { name: deadline.confirmed_by }) : t('unconfirmed');
     return ['BEGIN:VEVENT', `UID:${deadline.id}-${deadline.date}@archify-legal`, `DTSTAMP:${stamp}`,

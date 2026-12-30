@@ -32,7 +32,7 @@ test('proof status comes from documents in hand and nothing else', () => {
   assert.equal(statusOf([]), 'gap');
   assert.equal(statusOf([{ doc: 'held', at: 'p. 1' }]), 'supported');
   assert.equal(statusOf([{ doc: 'gone', at: 'p. 1' }]), 'gap');
-  assert.equal(statusOf([{ doc: 'held', effect: 'contradicts' }]), 'gap');
+  assert.equal(statusOf([{ doc: 'held', effect: 'contradicts' }]), 'contradicted');
   assert.equal(statusOf([{ doc: 'held' }, { doc: 'held', effect: 'contradicts' }]), 'contested');
   assert.equal(statusOf([], { element: { admitted: { doc: 'held', at: 'para. 2' } } }), 'admitted');
   assert.equal(statusOf([], { element: { admitted: { doc: 'gone' } } }), 'gap');
@@ -60,6 +60,28 @@ test("a hole in the other side's claim is an opening, not a task", () => {
   assert.ok(codes(ours).includes('element-gap'));
   assert.ok(codes(theirs).includes('opponent-gap'));
   assert.ok(!codes(theirs).includes('element-gap'));
+});
+
+test('what the other side can prove is reported, and what documents contradict is an opening', () => {
+  const theirs = (evidence) => codes(loadCase(minimal({ claims: [claim(evidence, { claim: { by: 'them', against: 'us' } })] })));
+  assert.ok(theirs([{ doc: 'held', at: 'p. 1' }]).includes('opponent-proven'));
+  assert.ok(theirs([{ doc: 'held', at: 'p. 1', effect: 'contradicts' }]).includes('opponent-contradicted'));
+  assert.ok(!codes(loadCase(minimal({ claims: [claim([{ doc: 'held', at: 'p. 1' }])] }))).includes('opponent-proven'));
+});
+
+test('a date that has passed comes first, reads plainly and stays out of the calendar', () => {
+  const file = loadCase(minimal({
+    claims: [claim([])],
+    procedure: [{ id: 'h', title: 'Hearing', actor: 'court', status: 'upcoming', date: '2026-01-05' }, { id: 'o', title: 'Old', actor: 'court', status: 'done', date: '2026-01-02' }],
+    deadlines: [{ id: 'd', title: 'D', date: '2026-01-09', status: 'open', basis: 'Order', confirmed_by: 'X' }],
+  }));
+  assert.equal(file.findings[0].code, 'deadline-overdue');
+  assert.deepEqual(file.findings.filter((finding) => finding.code === 'step-date-passed').map((finding) => finding.subject), ['h']);
+  const html = renderHub(file, legalText('en'), []);
+  assert.match(html, /earliest open deadline/);
+  assert.match(html, /Passed yesterday/);
+  assert.doesNotMatch(html, /to next deadline|deadlines\.ics/);
+  assert.doesNotMatch(renderCalendar(file, legalText('en')), /VEVENT/);
 });
 
 test('findings catch missing sources, unread documents and unchecked dates', () => {

@@ -27,11 +27,12 @@ Commands below use `<skill>` for this skill's folder. Node 18 or later is enough
 1. **Collect.** Read the documents the user gives you. If the folder already holds a `.casebase/`
    analysis, start from it. Follow [From documents to a case file](references/legal-intake.md).
 2. **Start the file.** `node <skill>/bin/legal.mjs init <name>.case.json --locale he` (or `en`).
-   Fields are described in [The case file](references/legal-case-file.md).
+   Set `meta.as_of` to today, even when the papers are older. Fields are described in [The case file](references/legal-case-file.md).
 3. **Check it.** `node <skill>/bin/legal.mjs check <name>.case.json`. Errors stop the build. Open
    points do not: they are results the user needs to see.
 4. **Build it.** `node <skill>/bin/legal.mjs build <name>.case.json --out <folder>`. Add
-   `--browser-check` before handing over a file that someone else will rely on.
+   `--browser-check` before handing over a file that someone else will rely on. To see a map yourself,
+   run `node <skill>/bin/archify.mjs visual-check <map>.html --out-dir <folder>`.
 5. **Report.** Link `index.html`. Then say, in the user's language and in a few lines, which
    elements have no evidence or rest on one side's word, which deadlines nobody has checked, and what
    document to ask for next, starting with whatever the nearest deadline needs.
@@ -45,7 +46,8 @@ To update a case, edit the case file, move `meta.as_of` to today and build into 
   check show it.
 - **Do not upgrade a fact.** `agreed` needs the other side's acceptance, `determined` needs a
   decision by a court or tribunal. Everything else is `alleged` or `disputed`. A party's own
-  document proves only that the party said so: mark it `"effect": "asserts"`.
+  document proves only that the party said so: mark it `"effect": "asserts"` under the element it
+  would prove, and `"contradicts"` under one it denies.
 - **Record what hurts.** Add evidence that contradicts the client's case with
   `"effect": "contradicts"`. A map that hides it is worse than none.
 - **Never calculate a legal deadline.** Copy dates from an order, a rule the user quoted, or the

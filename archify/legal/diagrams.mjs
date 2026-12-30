@@ -8,8 +8,8 @@ const DOC_ICON = { contract: 'contract', letter: 'mail', email: 'mail', invoice:
 const RELATION_VARIANT = { contract: 'default', claim: 'security', money: 'emphasis', representation: 'dashed', control: 'default', other: 'dashed' };
 const STEP_TYPE = { done: 'backend', current: 'cloud', upcoming: 'external', optional: 'database' };
 const TASK_TYPE = { done: 'backend', active: 'cloud', upcoming: 'external', blocked: 'security' };
-const PROOF_TYPE = { admitted: 'frontend', supported: 'backend', contested: 'cloud', asserted: 'external', gap: 'security' };
-const PROOF_ICON = { admitted: 'handshake', supported: 'success', contested: 'scales', asserted: 'person', gap: 'warning' };
+const PROOF_TYPE = { admitted: 'frontend', supported: 'backend', contested: 'cloud', asserted: 'external', contradicted: 'messagebus', gap: 'security' };
+const PROOF_ICON = { admitted: 'handshake', supported: 'success', contested: 'scales', asserted: 'person', contradicted: 'warning', gap: 'warning' };
 const EVENT_KIND = { agreed: 'recovery', alleged: 'action', disputed: 'alert', determined: 'change' };
 const ALL_TYPES = ['frontend', 'backend', 'database', 'cloud', 'security', 'messagebus', 'external'];
 
