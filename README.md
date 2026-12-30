@@ -4,7 +4,7 @@
 
 [עברית](README.he.md)
 
-![Fictional cases: an English case page with its proof matrix, a Hebrew claim map read right to left, and the phone view](docs/images/hero.webp)
+![A fictional trade secrets case: the case page with its proof matrix, a claim map and the phone view](docs/images/en/hero.webp)
 
 Archify Legal is a free skill for Claude Code and other coding agents. You point your agent at the documents. It writes one checked case file, and the compiler draws the case from it: who is who, what happened, what each claim needs, and which document proves it. The result is a folder of web pages that opens offline.
 
@@ -16,41 +16,43 @@ It is an unofficial fork of [Archify](https://github.com/tt-a1i/archify) by tt-a
 
 Each claim is split into its elements. Each cell shows the page that supports an element, contradicts it, or records an admission. A party's own word is shown as exactly that, and does not count as proof. The status is computed from those citations. Nobody can type "proven".
 
-![Proof matrix with supported, contested, admitted and gap statuses](docs/images/proof.webp)
+![Proof matrix with supported, contested, admitted and gap statuses](docs/images/en/proof.webp)
 
 ### One claim at a time
 
 Click an element to see the evidence for it and against it. A gap in your claim is work to do. A gap in the other side's claim is reported as an opening.
 
-![Claim map in dark mode with one contested element selected](docs/images/claim-focus.webp)
+![Claim map in dark mode with one contested element selected](docs/images/en/claim-focus.webp)
 
 ### What happened, and who agrees
 
 Events sit on a true time scale. The color shows whether the parties agree, one side alleges it, it is disputed, or a court decided it.
 
-![Case chronology with lanes for employment, the files, the market and the lawsuit](docs/images/chronology.webp)
+![Case chronology with lanes for employment, the files, the market and the lawsuit](docs/images/en/chronology.webp)
 
 ### Where the case stands
 
-![Procedure map with lanes for each side, the court and joint steps](docs/images/procedure.webp)
+![Procedure map with lanes for each side, the court and joint steps](docs/images/en/procedure.webp)
 
 ### Transactions and projects
 
 The same file format runs work that is not a lawsuit: a deal, an investigation, a regulatory response. It shows tasks, owners, dependencies, blocked work and missing documents.
 
-![Work plan for a fictional data breach response](docs/images/project.webp)
+![Work plan for a fictional data breach response](docs/images/en/project.webp)
 
-![The same plan as a map of who waits for whom](docs/images/plan.webp)
+![The same plan as a map of who waits for whom](docs/images/en/plan.webp)
+
+### Any size of case
+
+A lease dispute with two claims gets the same page as a federal lawsuit with three.
+
+![Case page for a fictional lease dispute](docs/images/en/lease.webp)
 
 ## Hebrew and right to left
 
-![A fictional Hebrew case: the case page, a claim map and the phone view, all right to left](docs/images/he/hero.webp)
+Archify Legal works fully in Hebrew. The drawing, menus, legends, search, exports and keyboard hints all follow the reading direction, dates and sums are written the way Israeli lawyers write them, and the font is included. This covers all ten Archify diagram types, not only the legal ones: set `"locale": "he"` in the diagram's `meta`.
 
-In Archify 3.5.0 a Hebrew diagram still runs left to right, with English controls and a fallback font. Here the drawing, menus, legends, search, exports and keyboard hints all follow the reading direction, and the Hebrew font is included.
-
-![The same Hebrew diagram in Archify and in Archify Legal](docs/images/before-after.webp)
-
-This works for all ten Archify diagram types, not only the legal ones. Set `"locale": "he"` in the diagram's `meta`.
+The [Hebrew README](README.he.md) shows it, with its own examples and pictures.
 
 ## Install
 
@@ -73,8 +75,6 @@ Then ask your agent:
 
 > Map the case in this folder. Show me what we still cannot prove.
 
-> תמפה את התיק שבתיקייה הזאת ותראה לי מה חסר לנו.
-
 ## Try it without an agent
 
 ```bash
@@ -83,15 +83,15 @@ cd archify-legal
 node archify/bin/legal.mjs build archify/legal/examples/trade-secrets.en.case.json --out my-case
 ```
 
-Open `my-case/index.html`. Five fictional examples are in [`archify/legal/examples`](archify/legal/examples):
+Open `my-case/index.html`. There are three fictional examples in English:
 
-| File | Language | What it shows |
-| --- | --- | --- |
-| `trade-secrets.en` | English (US) | A trade secrets lawsuit in federal court, with a counterclaim |
-| `lease-dispute.en` | English | A commercial lease dispute, from the tenant's side |
-| `data-breach.en` | English (UK) | A data breach response: regulator, customers, insurer and supplier |
-| `software-dispute.he` | Hebrew | An unpaid software contract, with a counterclaim for delay |
-| `acquisition-project.he` | Hebrew | A company acquisition, from due diligence to closing |
+| File | What it shows |
+| --- | --- |
+| [`trade-secrets.en`](archify/legal/examples/trade-secrets.en.case.json) | A trade secrets lawsuit in a US federal court, with a counterclaim |
+| [`lease-dispute.en`](archify/legal/examples/lease-dispute.en.case.json) | A commercial lease dispute, from the tenant's side |
+| [`data-breach.en`](archify/legal/examples/data-breach.en.case.json) | A data breach response: regulator, customers, insurer and supplier |
+
+Three more are in Hebrew, listed in the [Hebrew README](README.he.md).
 
 To start your own file:
 

@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "kind": "dispute",
+  "meta": {
+    "title": "פוטרה בהודעת טקסט",
+    "subtitle": "מנהלת משמרת פוטרה בלי שימוע ותובעת פיצויים ושעות נוספות. המעסיקה טוענת לצמצומים.",
+    "number": "סע״ש 00000-00-00",
+    "court": "בית הדין האזורי לעבודה (דוגמה)",
+    "stage": "לקראת דיון מוקדם",
+    "locale": "he",
+    "currency": "ILS",
+    "as_of": "2026-03-01",
+    "client": "worker",
+    "fictional": true,
+    "confidential": true
+  },
+  "parties": [
+    { "id": "worker", "name": "העובדת", "role": "התובעת", "side": "ours", "kind": "person", "detail": "מנהלת משמרת, ארבע שנות עבודה." },
+    { "id": "employer", "name": "בתי קפה לדוגמה בע״מ", "role": "הנתבעת", "side": "theirs", "kind": "company" },
+    { "id": "manager", "name": "מנהל הסניף", "role": "עד מטעם הנתבעת", "side": "theirs", "kind": "witness" },
+    { "id": "colleague", "name": "עובד לשעבר", "role": "עד מטעם התובעת", "side": "ours", "kind": "witness" },
+    { "id": "payroll", "name": "לשכת השכר", "role": "מחזיקה בדוחות הנוכחות", "side": "third", "kind": "company" }
+  ],
+  "relations": [
+    { "from": "worker", "to": "employer", "label": "חוזה עבודה", "kind": "contract", "sources": [{ "doc": "contract", "at": "סעיף 1" }] },
+    { "from": "manager", "to": "employer", "label": "מנהל מטעמה", "kind": "representation", "sources": [{ "doc": "messages", "at": "עמ׳ 1" }] },
+    { "from": "payroll", "to": "employer", "label": "מפיקה תלושים", "kind": "contract", "sources": [{ "doc": "payslips", "at": "עמ׳ 1" }] },
+    { "from": "colleague", "to": "worker", "label": "עבד איתה במשמרות", "kind": "other", "sources": [{ "doc": "affidavit", "at": "סעיף 3" }] }
+  ],
+  "documents": [
+    { "id": "contract", "exhibit": "ת/1", "title": "חוזה העבודה", "date": "2021-08-01", "from": "employer", "type": "contract" },
+    { "id": "payslips", "exhibit": "ת/2", "title": "תלושי שכר", "date": "2025-08-31", "from": "employer", "type": "record" },
+    { "id": "messages", "exhibit": "ת/3", "title": "הודעות ממנהל הסניף", "date": "2025-08-24", "from": "manager", "type": "email", "note": "המנהל כותב: לא צריך להגיע יותר, המכתב בדרך." },
+    { "id": "dismissal", "exhibit": "ת/4", "title": "מכתב הפיטורים", "date": "2025-08-26", "from": "employer", "type": "letter" },
+    { "id": "affidavit", "exhibit": "ת/5", "title": "תצהיר עובד לשעבר", "date": "2026-01-18", "from": "colleague", "type": "testimony" },
+    { "id": "cuts", "exhibit": "נ/1", "title": "החלטת הנהלה על צמצומים", "date": "2025-08-10", "from": "employer", "type": "minutes" },
+    { "id": "defence", "title": "כתב ההגנה", "date": "2025-12-14", "from": "employer", "type": "pleading" },
+    { "id": "attendance", "title": "דוחות נוכחות", "from": "payroll", "type": "record", "status": "requested", "note": "התבקשו מהנתבעת ומלשכת השכר." }
+  ],
+  "events": [
+    { "id": "hired", "date": "2021-08-01", "title": "העובדת החלה לעבוד בסניף", "short": "תחילת העבודה", "track": "העבודה", "status": "agreed", "sources": [{ "doc": "contract", "at": "עמ׳ 1" }, { "doc": "defence", "at": "סעיף 3" }] },
+    { "id": "decision", "date": "2025-08-10", "title": "ההנהלה החליטה על צמצומים", "short": "החלטה על צמצומים", "track": "הפיטורים", "status": "alleged", "by": "employer", "sources": [{ "doc": "cuts", "at": "עמ׳ 1" }] },
+    { "id": "message", "date": "2025-08-24", "title": "מנהל הסניף הודיע לה לא להגיע יותר", "short": "הודעה לא להגיע", "track": "הפיטורים", "status": "disputed", "sources": [{ "doc": "messages", "at": "עמ׳ 2" }, { "doc": "defence", "at": "סעיף 9" }] },
+    { "id": "letter", "date": "2025-08-26", "title": "נמסר מכתב הפיטורים", "short": "מכתב פיטורים", "track": "הפיטורים", "status": "agreed", "sources": [{ "doc": "dismissal", "at": "עמ׳ 1" }, { "doc": "defence", "at": "סעיף 10" }] },
+    { "id": "lastpay", "date": "2025-08-31", "title": "הופק תלוש השכר האחרון ללא פיצויים", "short": "תלוש אחרון", "track": "התשלום", "status": "agreed", "sources": [{ "doc": "payslips", "at": "עמ׳ 24" }] },
+    { "id": "filed", "date": "2025-10-19", "title": "הוגש כתב התביעה", "short": "הגשת התביעה", "track": "ההליך", "status": "agreed", "sources": [{ "doc": "defence", "at": "סעיף 1" }] },
+    { "id": "defended", "date": "2025-12-14", "title": "הוגש כתב ההגנה", "short": "כתב הגנה", "track": "ההליך", "status": "agreed", "sources": [{ "doc": "defence", "at": "עמ׳ 1" }] }
+  ],
+  "claims": [
+    {
+      "id": "hearing", "title": "פיטורים ללא שימוע", "by": "worker", "against": "employer", "amount": 48000,
+      "basis": "חובת השימוע וחובת תום הלב ביחסי עבודה",
+      "elements": [
+        { "id": "dismissed", "title": "העובדת פוטרה", "burden": "worker", "admitted": { "doc": "defence", "at": "סעיף 10" }, "evidence": [{ "doc": "dismissal", "at": "עמ׳ 1" }] },
+        { "id": "nohearing", "title": "לא נערך שימוע לפני ההחלטה", "burden": "worker", "evidence": [{ "doc": "messages", "at": "עמ׳ 2" }, { "doc": "defence", "at": "סעיף 9", "effect": "contradicts", "note": "הנתבעת טוענת שנערכה שיחה בעל פה בסניף." }], "note": "לדרוש פרטים: מי השתתף בשיחה, מתי והאם יש פרוטוקול." },
+        { "id": "distress", "title": "נגרמה עוגמת נפש", "burden": "worker", "evidence": [], "note": "חסר תצהיר של התובעת." }
+      ]
+    },
+    {
+      "id": "severance", "title": "פיצויי פיטורים", "by": "worker", "against": "employer", "amount": 36000,
+      "basis": "חוק פיצויי פיטורים, תשכ״ג–1963",
+      "elements": [
+        { "id": "year", "title": "עבדה יותר משנה ברציפות", "burden": "worker", "admitted": { "doc": "defence", "at": "סעיף 3" }, "evidence": [{ "doc": "contract", "at": "עמ׳ 1" }, { "doc": "payslips", "at": "עמ׳ 24" }] },
+        { "id": "notpaid", "title": "הפיצויים לא שולמו", "burden": "worker", "evidence": [{ "doc": "payslips", "at": "עמ׳ 24" }] }
+      ]
+    },
+    {
+      "id": "overtime", "title": "שעות נוספות", "by": "worker", "against": "employer", "amount": 27500,
+      "basis": "חוק שעות עבודה ומנוחה, תשי״א–1951",
+      "elements": [
+        { "id": "worked", "title": "עבדה מעבר לשעות הרגילות", "burden": "worker", "evidence": [{ "doc": "affidavit", "at": "סעיף 5" }, { "doc": "attendance" }], "note": "התצהיר תומך, אך דוחות הנוכחות עדיין אצל הנתבעת." },
+        { "id": "unpaidhours", "title": "השעות לא שולמו", "burden": "worker", "evidence": [{ "doc": "payslips", "at": "עמ׳ 12", "note": "בתלושים אין רכיב של שעות נוספות." }] }
+      ]
+    },
+    {
+      "id": "cutbacks", "title": "טענת הצמצומים", "kind": "defence", "by": "employer", "against": "worker",
+      "basis": "כתב ההגנה, סעיפים 12 עד 15",
+      "elements": [
+        { "id": "real", "title": "הצמצומים היו אמיתיים", "burden": "employer", "evidence": [{ "doc": "cuts", "at": "עמ׳ 1" }, { "doc": "affidavit", "at": "סעיף 8", "effect": "contradicts", "note": "העד מתאר גיוס של מנהלת משמרת חדשה באותו חודש." }] },
+        { "id": "choice", "title": "נבחרה לפי שיקול ענייני", "burden": "employer", "evidence": [{ "doc": "defence", "at": "סעיף 14", "effect": "asserts" }] }
+      ]
+    }
+  ],
+  "procedure": [
+    { "id": "claim", "title": "כתב תביעה", "actor": "ours", "status": "done", "date": "2025-10-19" },
+    { "id": "defence-step", "title": "כתב הגנה", "actor": "theirs", "status": "done", "date": "2025-12-14" },
+    { "id": "documents-step", "title": "גילוי מסמכים", "actor": "joint", "status": "current", "note": "ממתינים לדוחות הנוכחות." },
+    { "id": "prelim", "title": "דיון מוקדם", "actor": "court", "status": "upcoming", "date": "2026-04-20" },
+    { "id": "settle", "title": "פשרה", "actor": "joint", "status": "optional", "after": ["prelim"] },
+    { "id": "affidavits", "title": "תצהירי התובעת", "actor": "ours", "status": "upcoming", "after": ["prelim"] },
+    { "id": "evidence", "title": "דיון הוכחות", "actor": "court", "status": "upcoming", "after": ["affidavits"] },
+    { "id": "judgment", "title": "פסק דין", "actor": "court", "status": "upcoming", "after": ["evidence"] }
+  ],
+  "deadlines": [
+    { "id": "d-docs", "title": "דרישה לדוחות נוכחות", "date": "2026-03-12", "status": "open", "owner": "עו״ד מטפל", "basis": "החלטת בית הדין מיום 15.2.2026", "confirmed_by": "עו״ד מטפל" },
+    { "id": "d-list", "title": "רשימת עדים", "date": "2026-04-06", "status": "open", "owner": "מתמחה", "basis": "החלטת בית הדין מיום 15.2.2026" }
+  ]
+}
